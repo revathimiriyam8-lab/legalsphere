@@ -144,3 +144,76 @@ export interface TimeEntry {
   caseId: string;
   userId: string;
   date: string;
+  durationMinutes: number;
+  activity: string;
+  description: string;
+  billable: boolean;
+  hourlyRate: number;
+  invoicedId?: string;
+  createdAt: string;
+}
+
+export interface InvoiceLineItem {
+  id?: string;
+  description: string;
+  kind: 'Service' | 'Time' | 'Fixed Fee' | 'Expense';
+  quantity: number;
+  rate: number;
+  amount: number;
+  timeEntryId?: string;
+}
+
+export interface InvoicePayment {
+  id: string;
+  date: string;
+  amount: number;
+  method: 'Bank Transfer' | 'Check' | 'Card' | 'Trust Account' | 'Cash';
+  reference: string;
+  recordedBy: string;
+}
+
+export type InvoiceStatus = 'Draft' | 'Issued' | 'Paid' | 'Overdue' | 'Cancelled';
+
+export interface Invoice {
+  id: string;
+  invoiceNumber: string;
+  clientId: string;
+  caseId?: string;
+  issueDate: string;
+  dueDate: string;
+  lineItems: InvoiceLineItem[];
+  discount: number;
+  taxRate: number;
+  subtotal: number;
+  taxAmount: number;
+  total: number;
+  amountPaid: number;
+  status: InvoiceStatus;
+  notes: string;
+  payments: InvoicePayment[];
+  createdAt: string;
+}
+
+export interface Activity {
+  id: string;
+  timestamp: string;
+  actorName: string;
+  actorRole: UserRole;
+  action: string;
+  entityType: string;
+  entityId: string;
+  detail: string;
+}
+
+export interface FirmSettings {
+  firmName: string;
+  tagline: string;
+  address: string;
+  phone: string;
+  email: string;
+  website: string;
+  taxId: string;
+  currency: string;
+  defaultTaxRate: number;
+  defaultHourlyRate: number;
+  caseNumberPrefix: string;
