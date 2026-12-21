@@ -444,3 +444,152 @@ export function createApiRouter(): express.Router {
         res.status(400).json({ error: 'Selected client does not exist.' });
         return;
       }
+
+      const priority: PriorityLevel = VALID_PRIORITIES.includes(req.body?.priority)
+        ? req.body.priority
+        : 'Medium';
+      const status: CaseStatus = VALID_CASE_STATUSES.includes(req.body?.status)
+        ? req.body.status
+        : 'Open';
+      const customNumber = asTrimmedString(req.body?.caseNumber, 40);
+      const caseNumber = customNumber || nextCaseNumber();
+      const leadLawyerId = asTrimmedString(req.body?.leadLawyerId, 60) || req.authUser!.id;
+      const teamIds = Array.isArray(req.body?.teamIds)
+        ? Array.from(new Set([leadLawyerId, ...req.body.teamIds.filter((id: unknown) => typeof id === 'string')]))
+        : [leadLawyerId];
+
+      const today = new Date().toISOString().slice(0, 10);
+      const newCase: CaseRecord = {
+        id: createId('cas'),
+        caseNumber,
+        title,
+        description: asTrimmedString(req.body?.description, 2500),
+        clientId,
+        practiceArea: asTrimmedString(req.body?.practiceArea, 80) || 'Corporate Law',
+        leadLawyerId,
+        teamIds,
+        openingDate: isValidIsoDate(req.body?.openingDate) ? req.body.openingDate : today,
+        priority,
+        status,
+        opposingParty: asTrimmedString(req.body?.opposingParty, 160) || 'Not Applicable',
+        opposingCounsel: asTrimmedString(req.body?.opposingCounsel, 160) || 'Not Applicable',
+        courtVenue: asTrimmedString(req.body?.courtVenue, 160),
+        timeline: [
+          {
+            id: createId('tl'),
+            date: today,
+            title: 'Matter opened',
+            description: `File ${caseNumber} opened by ${req.authUser!.name}.`,
+            actorName: req.authUser!.name,
+            category: 'Status',
+          },
+        ],
+        createdAt: today,
+      };
+
+      const cases = readJsonFile<CaseRecord[]>('cases.json', []);
+      cases.unshift(newCase);
+      writeJsonFile('cases.json', cases);
+      recordActivity(
+        req.authUser!.name,
+        req.authUser!.role,
+        'Opened case',
+        'Case',
+        newCase.id,
+        `${newCase.caseNumber} · ${newCase.title}`
+      );
+      res.status(201).json(newCase);
+    }
+  );
+
+  router.put(
+    '/cases/:id',
+    requireRoles(['Administrator', 'Lawyer', 'Paralegal']),
+    (req: AuthenticatedRequest, res) => {
+      const cases = readJsonFile<CaseRecord[]>('cases.json', []);
+      const idx = cases.findIndex((c) => c.id === req.params.id);
+      if (idx === -1) {
+        res.status(404).json({ error: 'Case not found.' });
+        return;
+      }
+      const existing = cases[idx];
+      const title = asTrimmedString(req.body?.title ?? existing.title, 180);
+      if (title.length < 3) {
+        res.status(400).json({ error: 'Case title is required.' });
+        return;
+      }
+      const nextStatus: CaseStatus = VALID_CASE_STATUSES.includes(req.body?.status)
+        ? req.body.status
+        : existing.status;
+      const nextPriority: PriorityLevel = VALID_PRIORITIES.includes(req.body?.priority)
+        ? req.body.priority
+        : existing.priority;
+      const leadLawyerId = asTrimmedString(req.body?.leadLawyerId ?? existing.leadLawyerId, 60);
+      const teamIds = Array.isArray(req.body?.teamIds)
+        ? Array.from(new Set([leadLawyerId, ...req.body.teamIds.filter((id: unknown) => typeof id === 'string')]))
+        : existing.teamIds;
+
+      const timeline = [...existing.timeline];
+      if (nextStatus !== existing.status) {
+        timeline.unshift({
+          id: createId('tl'),
+          date: new Date().toISOString().slice(0, 10),
+          title: `Status changed to ${nextStatus}`,
+          description: `Updated from ${existing.status} to ${nextStatus}.`,
+          actorName: req.authUser!.name,
+          category: 'Status',
+        });
+      }
+
+      const updated: CaseRecord = {
+        ...existing,
+        title,
+        description: asTrimmedString(req.body?.description ?? existing.description, 2500),
+        clientId: asTrimmedString(req.body?.clientId ?? existing.clientId, 60),
+        practiceArea: asTrimmedString(req.body?.practiceArea ?? existing.practiceArea, 80),
+        leadLawyerId,
+        teamIds,
+        openingDate: isValidIsoDate(req.body?.openingDate) ? req.body.openingDate : existing.openingDate,
+        priority: nextPriority,
+        status: nextStatus,
+        opposingParty: asTrimmedString(req.body?.opposingParty ?? existing.opposingParty, 160),
+        opposingCounsel: asTrimmedString(req.body?.opposingCounsel ?? existing.opposingCounsel, 160),
+        courtVenue: asTrimmedString(req.body?.courtVenue ?? existing.courtVenue, 160),
+        timeline,
+      };
+      cases[idx] = updated;
+      writeJsonFile('cases.json', cases);
+      recordActivity(
+        req.authUser!.name,
+        req.authUser!.role,
+        'Updated case',
+        'Case',
+        updated.id,
+        `${updated.caseNumber} · ${updated.title}`
+      );
+      res.json(updated);
+    }
+  );
+
+  router.post('/cases/:id/timeline', (req: AuthenticatedRequest, res) => {
+    const cases = readJsonFile<CaseRecord[]>('cases.json', []);
+    const idx = cases.findIndex((c) => c.id === req.params.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Case not found.' });
+      return;
+    }
+    const title = asTrimmedString(req.body?.title, 140);
+    if (!title) {
+      res.status(400).json({ error: 'Timeline entry title is required.' });
+      return;
+    }
+    const category = ['Status', 'Document', 'Hearing', 'Task', 'Billing', 'Note'].includes(req.body?.category)
+      ? req.body.category
+      : 'Note';
+    const event = {
+      id: createId('tl'),
+      date: new Date().toISOString().slice(0, 10),
+      title,
+      description: asTrimmedString(req.body?.description, 1000),
+      actorName: req.authUser!.name,
+      category,
