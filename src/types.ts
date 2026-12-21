@@ -217,3 +217,75 @@ export interface FirmSettings {
   defaultTaxRate: number;
   defaultHourlyRate: number;
   caseNumberPrefix: string;
+  caseNumberYear: number;
+  caseNumberNextSeq: number;
+  invoicePrefix: string;
+  invoiceNextSeq: number;
+  paymentTermsDays: number;
+  practiceAreas: string[];
+  roleRates: Record<UserRole, number>;
+  disclaimer: string;
+}
+
+export interface DashboardData {
+  metrics: {
+    activeCases: number;
+    totalCases: number;
+    newClients: number;
+    totalClients: number;
+    upcomingHearings: number;
+    pendingTasks: number;
+    overdueTasks: number;
+    outstandingInvoiceCount: number;
+    outstandingAmount: number;
+    collectedRevenue: number;
+    billableHours: number;
+    nonBillableHours: number;
+    totalBillableValue: number;
+  };
+  upcomingHearings: Hearing[];
+  caseStatusOverview: Array<{ status: string; count: number }>;
+  casesByPracticeArea: Array<{ practiceArea: string; count: number }>;
+  monthlyBilling: Array<{ month: string; invoiced: number; collected: number }>;
+  workload: Array<{
+    userId: string;
+    name: string;
+    role: UserRole;
+    title: string;
+    practiceAreas: string[];
+    hourlyRate: number;
+    assignedCases: number;
+    openTasks: number;
+    totalHours: number;
+    billableHours: number;
+  }>;
+  clientActivity: Array<{
+    clientId: string;
+    name: string;
+    clientType: string;
+    status: string;
+    caseCount: number;
+    interactions: number;
+    billed: number;
+    paid: number;
+    outstanding: number;
+  }>;
+  recentActivities: Activity[];
+  caseLookup: Array<{ id: string; caseNumber: string; title: string }>;
+  clientLookup: Array<{ id: string; name: string }>;
+  currency: string;
+  disclaimer: string;
+}
+
+export type AppSection =
+  | 'dashboard'
+  | 'clients'
+  | 'cases'
+  | 'documents'
+  | 'hearings'
+  | 'tasks'
+  | 'time'
+  | 'billing'
+  | 'team'
+  | 'reports'
+  | 'settings';
