@@ -1039,3 +1039,152 @@ export function createApiRouter(): express.Router {
     }
     const users = readJsonFile<UserRecord[]>('users.json', []);
     const settings = getSettings();
+    const userId = asTrimmedString(req.body?.userId, 60) || req.authUser!.id;
+    const targetUser = users.find((u) => u.id === userId);
+    const defaultRate = targetUser?.hourlyRate || settings.defaultHourlyRate;
+    const hourlyRate = asPositiveNumber(req.body?.hourlyRate, defaultRate) || defaultRate;
+
+    const entry: TimeEntryRecord = {
+      id: createId('tm'),
+      caseId,
+      userId,
+      date: isValidIsoDate(req.body?.date) ? req.body.date : new Date().toISOString().slice(0, 10),
+      durationMinutes,
+      activity,
+      description: asTrimmedString(req.body?.description, 1000),
+      billable: Boolean(req.body?.billable),
+      hourlyRate,
+      createdAt: new Date().toISOString().slice(0, 10),
+    };
+    const entries = readJsonFile<TimeEntryRecord[]>('time_entries.json', []);
+    entries.unshift(entry);
+    writeJsonFile('time_entries.json', entries);
+    recordActivity(
+      req.authUser!.name,
+      req.authUser!.role,
+      'Logged time entry',
+      'Time',
+      entry.id,
+      `${(entry.durationMinutes / 60).toFixed(2)} hrs · ${entry.activity}`
+    );
+    res.status(201).json(entry);
+  });
+
+  router.put('/time-entries/:id', (req: AuthenticatedRequest, res) => {
+    const entries = readJsonFile<TimeEntryRecord[]>('time_entries.json', []);
+    const idx = entries.findIndex((e) => e.id === req.params.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Time entry not found.' });
+      return;
+    }
+    const existing = entries[idx];
+    const durationMinutes =
+      req.body?.durationMinutes !== undefined
+        ? Math.round(asPositiveNumber(req.body.durationMinutes, existing.durationMinutes))
+        : existing.durationMinutes;
+    const updated: TimeEntryRecord = {
+      ...existing,
+      caseId: asTrimmedString(req.body?.caseId ?? existing.caseId, 60),
+      userId: asTrimmedString(req.body?.userId ?? existing.userId, 60),
+      date: isValidIsoDate(req.body?.date) ? req.body.date : existing.date,
+      durationMinutes: Math.min(Math.max(1, durationMinutes), 1440),
+      activity: asTrimmedString(req.body?.activity ?? existing.activity, 120),
+      description: asTrimmedString(req.body?.description ?? existing.description, 1000),
+      billable: req.body?.billable !== undefined ? Boolean(req.body.billable) : existing.billable,
+      hourlyRate: asPositiveNumber(req.body?.hourlyRate ?? existing.hourlyRate, existing.hourlyRate),
+    };
+    entries[idx] = updated;
+    writeJsonFile('time_entries.json', entries);
+    res.json(updated);
+  });
+
+  router.delete('/time-entries/:id', (req: AuthenticatedRequest, res) => {
+    const entries = readJsonFile<TimeEntryRecord[]>('time_entries.json', []);
+    const target = entries.find((e) => e.id === req.params.id);
+    if (!target) {
+      res.status(404).json({ error: 'Time entry not found.' });
+      return;
+    }
+    writeJsonFile(
+      'time_entries.json',
+      entries.filter((e) => e.id !== target.id)
+    );
+    res.json({ ok: true });
+  });
+
+  // ---------------- Billing & Invoices ----------------
+  router.get('/invoices', (_req, res) => {
+    const invoices = readJsonFile<InvoiceRecord[]>('invoices.json', []);
+    res.json(invoices.sort((a, b) => b.issueDate.localeCompare(a.issueDate)));
+  });
+
+  router.post(
+    '/invoices',
+    requireRoles(['Administrator', 'Lawyer', 'Office Staff']),
+    (req: AuthenticatedRequest, res) => {
+      const clientId = asTrimmedString(req.body?.clientId, 60);
+      if (!clientId) {
+        res.status(400).json({ error: 'Client selection is required.' });
+        return;
+      }
+      const rawItems = Array.isArray(req.body?.lineItems) ? req.body.lineItems : [];
+      const lineItems: InvoiceLineItem[] = rawItems
+        .map((item: Record<string, unknown>) => {
+          const quantity = asPositiveNumber(item.quantity, 0);
+          const rate = asPositiveNumber(item.rate, 0);
+          const kind = ['Service', 'Time', 'Fixed Fee', 'Expense'].includes(String(item.kind))
+            ? (item.kind as InvoiceLineItem['kind'])
+            : 'Service';
+          return {
+            id: createId('li'),
+            description: asTrimmedString(item.description, 240) || 'Legal administrative service',
+            kind,
+            quantity,
+            rate,
+            amount: Number((quantity * rate).toFixed(2)),
+            timeEntryId: typeof item.timeEntryId === 'string' ? item.timeEntryId : undefined,
+          };
+        })
+        .filter((item: InvoiceLineItem) => item.quantity > 0 && item.rate >= 0);
+
+      if (lineItems.length === 0) {
+        res.status(400).json({ error: 'Add at least one valid line item.' });
+        return;
+      }
+
+      const settings = getSettings();
+      const discount = asPositiveNumber(req.body?.discount, 0);
+      const taxRate =
+        req.body?.taxRate !== undefined
+          ? asPositiveNumber(req.body.taxRate, settings.defaultTaxRate)
+          : settings.defaultTaxRate;
+      const { subtotal, taxAmount, total } = calculateInvoiceTotals(lineItems, discount, taxRate);
+
+      const issueDate = isValidIsoDate(req.body?.issueDate)
+        ? req.body.issueDate
+        : new Date().toISOString().slice(0, 10);
+      const defaultDue = new Date(
+        Date.now() + 1000 * 60 * 60 * 24 * (settings.paymentTermsDays || 30)
+      )
+        .toISOString()
+        .slice(0, 10);
+      const dueDate = isValidIsoDate(req.body?.dueDate) ? req.body.dueDate : defaultDue;
+      const status: InvoiceStatus = VALID_INVOICE_STATUSES.includes(req.body?.status)
+        ? req.body.status
+        : 'Draft';
+
+      const invoice: InvoiceRecord = {
+        id: createId('inv'),
+        invoiceNumber: asTrimmedString(req.body?.invoiceNumber, 40) || nextInvoiceNumber(),
+        clientId,
+        caseId: asTrimmedString(req.body?.caseId, 60) || undefined,
+        issueDate,
+        dueDate,
+        lineItems,
+        discount,
+        taxRate,
+        subtotal,
+        taxAmount,
+        total,
+        amountPaid: 0,
+        status,
