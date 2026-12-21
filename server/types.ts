@@ -58,3 +58,62 @@ export interface CaseRecord {
   caseNumber: string;
   title: string;
   description: string;
+  clientId: string;
+  practiceArea: string;
+  leadLawyerId: string;
+  teamIds: string[];
+  openingDate: string;
+  priority: PriorityLevel;
+  status: CaseStatus;
+  opposingParty: string;
+  opposingCounsel: string;
+  courtVenue: string;
+  timeline: CaseTimelineEvent[];
+  createdAt: string;
+}
+
+export type DocumentCategory =
+  | 'Contracts'
+  | 'Evidence'
+  | 'Correspondence'
+  | 'Pleadings'
+  | 'Other';
+
+export interface DocumentVersion {
+  version: number;
+  storedFileName: string;
+  originalFileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  uploadedBy: string;
+  uploadedAt: string;
+  notes: string;
+}
+
+export interface DocumentRecord {
+  id: string;
+  title: string;
+  category: DocumentCategory;
+  documentDate: string;
+  caseId: string;
+  description: string;
+  currentVersion: number;
+  versions: DocumentVersion[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface HearingRecord {
+  id: string;
+  caseId: string;
+  title: string;
+  hearingType: string;
+  courtVenue: string;
+  courtroom: string;
+  judge: string;
+  date: string;
+  time: string;
+  preparationNotes: string;
+  status: 'Scheduled' | 'Completed' | 'Adjourned' | 'Cancelled';
+  createdBy: string;
+  createdAt: string;
