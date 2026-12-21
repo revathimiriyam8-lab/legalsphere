@@ -71,3 +71,76 @@ export interface CaseItem {
   opposingParty: string;
   opposingCounsel: string;
   courtVenue: string;
+  timeline: CaseTimelineEvent[];
+  createdAt: string;
+}
+
+export type DocumentCategory =
+  | 'Contracts'
+  | 'Evidence'
+  | 'Correspondence'
+  | 'Pleadings'
+  | 'Other';
+
+export interface DocumentVersion {
+  version: number;
+  storedFileName: string;
+  originalFileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  uploadedBy: string;
+  uploadedAt: string;
+  notes: string;
+}
+
+export interface DocumentItem {
+  id: string;
+  title: string;
+  category: DocumentCategory;
+  documentDate: string;
+  caseId: string;
+  description: string;
+  currentVersion: number;
+  versions: DocumentVersion[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Hearing {
+  id: string;
+  caseId: string;
+  title: string;
+  hearingType: string;
+  courtVenue: string;
+  courtroom: string;
+  judge: string;
+  date: string;
+  time: string;
+  preparationNotes: string;
+  status: 'Scheduled' | 'Completed' | 'Adjourned' | 'Cancelled';
+  createdBy: string;
+  createdAt: string;
+}
+
+export type TaskStatus = 'Pending' | 'In Progress' | 'Completed' | 'Cancelled';
+
+export interface TaskItem {
+  id: string;
+  title: string;
+  description: string;
+  caseId?: string;
+  clientId?: string;
+  assigneeId: string;
+  priority: PriorityLevel;
+  dueDate: string;
+  status: TaskStatus;
+  completedAt?: string;
+  completedBy?: string;
+  createdAt: string;
+}
+
+export interface TimeEntry {
+  id: string;
+  caseId: string;
+  userId: string;
+  date: string;
