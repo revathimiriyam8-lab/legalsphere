@@ -296,3 +296,151 @@ export function createApiRouter(): express.Router {
     const preferred = ['Email', 'Phone', 'Mail', 'In-Person'].includes(req.body?.preferredContact)
       ? req.body.preferredContact
       : 'Email';
+    const status = ['Active', 'Prospective', 'Archived'].includes(req.body?.status)
+      ? req.body.status
+      : 'Active';
+
+    const clients = readJsonFile<ClientRecord[]>('clients.json', []);
+    const client: ClientRecord = {
+      id: createId('cli'),
+      name,
+      clientType,
+      contactPerson: asTrimmedString(req.body?.contactPerson, 120) || name,
+      email,
+      phone: asTrimmedString(req.body?.phone, 40),
+      address: asTrimmedString(req.body?.address, 260),
+      preferredContact: preferred,
+      status,
+      notes: asTrimmedString(req.body?.notes, 2000),
+      interactions: [],
+      createdAt: new Date().toISOString().slice(0, 10),
+    };
+    clients.unshift(client);
+    writeJsonFile('clients.json', clients);
+    recordActivity(req.authUser!.name, req.authUser!.role, 'Created client', 'Client', client.id, client.name);
+    res.status(201).json(client);
+  });
+
+  router.put('/clients/:id', (req: AuthenticatedRequest, res) => {
+    const clients = readJsonFile<ClientRecord[]>('clients.json', []);
+    const idx = clients.findIndex((c) => c.id === req.params.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Client not found.' });
+      return;
+    }
+    const existing = clients[idx];
+    const name = asTrimmedString(req.body?.name ?? existing.name, 140);
+    if (name.length < 2) {
+      res.status(400).json({ error: 'Client name is required.' });
+      return;
+    }
+    const email = asTrimmedString(req.body?.email ?? existing.email, 160);
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      res.status(400).json({ error: 'Client email format is invalid.' });
+      return;
+    }
+    const updated: ClientRecord = {
+      ...existing,
+      name,
+      clientType: req.body?.clientType === 'Organization' ? 'Organization' : req.body?.clientType === 'Individual' ? 'Individual' : existing.clientType,
+      contactPerson: asTrimmedString(req.body?.contactPerson ?? existing.contactPerson, 120) || name,
+      email,
+      phone: asTrimmedString(req.body?.phone ?? existing.phone, 40),
+      address: asTrimmedString(req.body?.address ?? existing.address, 260),
+      preferredContact: ['Email', 'Phone', 'Mail', 'In-Person'].includes(req.body?.preferredContact)
+        ? req.body.preferredContact
+        : existing.preferredContact,
+      status: ['Active', 'Prospective', 'Archived'].includes(req.body?.status)
+        ? req.body.status
+        : existing.status,
+      notes: asTrimmedString(req.body?.notes ?? existing.notes, 2000),
+    };
+    clients[idx] = updated;
+    writeJsonFile('clients.json', clients);
+    recordActivity(req.authUser!.name, req.authUser!.role, 'Updated client', 'Client', updated.id, updated.name);
+    res.json(updated);
+  });
+
+  router.post('/clients/:id/interactions', (req: AuthenticatedRequest, res) => {
+    const clients = readJsonFile<ClientRecord[]>('clients.json', []);
+    const idx = clients.findIndex((c) => c.id === req.params.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Client not found.' });
+      return;
+    }
+    const summary = asTrimmedString(req.body?.summary, 1000);
+    if (!summary) {
+      res.status(400).json({ error: 'Interaction summary is required.' });
+      return;
+    }
+    const type = ['Call', 'Email', 'Meeting', 'Letter', 'Note'].includes(req.body?.type)
+      ? req.body.type
+      : 'Note';
+    const interaction = {
+      id: createId('int'),
+      date: isValidIsoDate(req.body?.date) ? req.body.date : new Date().toISOString().slice(0, 10),
+      type,
+      summary,
+      authorId: req.authUser!.id,
+      authorName: req.authUser!.name,
+    };
+    clients[idx].interactions.unshift(interaction);
+    writeJsonFile('clients.json', clients);
+    recordActivity(
+      req.authUser!.name,
+      req.authUser!.role,
+      `Logged ${type.toLowerCase()} interaction`,
+      'Client',
+      clients[idx].id,
+      clients[idx].name
+    );
+    res.status(201).json(interaction);
+  });
+
+  router.delete(
+    '/clients/:id',
+    requireRoles(['Administrator', 'Lawyer']),
+    (req: AuthenticatedRequest, res) => {
+      const clients = readJsonFile<ClientRecord[]>('clients.json', []);
+      const target = clients.find((c) => c.id === req.params.id);
+      if (!target) {
+        res.status(404).json({ error: 'Client not found.' });
+        return;
+      }
+      const cases = readJsonFile<CaseRecord[]>('cases.json', []);
+      if (cases.some((c) => c.clientId === target.id)) {
+        res.status(409).json({
+          error: 'Cannot delete a client with associated cases. Archive the client instead.',
+        });
+        return;
+      }
+      writeJsonFile(
+        'clients.json',
+        clients.filter((c) => c.id !== target.id)
+      );
+      recordActivity(req.authUser!.name, req.authUser!.role, 'Deleted client', 'Client', target.id, target.name);
+      res.json({ ok: true });
+    }
+  );
+
+  // ---------------- Cases ----------------
+  router.get('/cases', (_req, res) => {
+    const cases = readJsonFile<CaseRecord[]>('cases.json', []);
+    res.json(cases);
+  });
+
+  router.post(
+    '/cases',
+    requireRoles(['Administrator', 'Lawyer', 'Paralegal']),
+    (req: AuthenticatedRequest, res) => {
+      const title = asTrimmedString(req.body?.title, 180);
+      const clientId = asTrimmedString(req.body?.clientId, 60);
+      if (title.length < 3 || !clientId) {
+        res.status(400).json({ error: 'Case title and associated client are required.' });
+        return;
+      }
+      const clients = readJsonFile<ClientRecord[]>('clients.json', []);
+      if (!clients.some((c) => c.id === clientId)) {
+        res.status(400).json({ error: 'Selected client does not exist.' });
+        return;
+      }
