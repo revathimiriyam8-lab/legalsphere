@@ -890,3 +890,152 @@ export function createApiRouter(): express.Router {
       courtroom: asTrimmedString(req.body?.courtroom ?? existing.courtroom, 80),
       judge: asTrimmedString(req.body?.judge ?? existing.judge, 120),
       date: isValidIsoDate(req.body?.date) ? req.body.date : existing.date,
+      time: asTrimmedString(req.body?.time ?? existing.time, 16),
+      preparationNotes: asTrimmedString(req.body?.preparationNotes ?? existing.preparationNotes, 2000),
+      status: ['Scheduled', 'Completed', 'Adjourned', 'Cancelled'].includes(req.body?.status)
+        ? req.body.status
+        : existing.status,
+    };
+    hearings[idx] = updated;
+    writeJsonFile('hearings.json', hearings);
+    recordActivity(req.authUser!.name, req.authUser!.role, 'Updated hearing', 'Hearing', updated.id, updated.title);
+    res.json(updated);
+  });
+
+  router.delete(
+    '/hearings/:id',
+    requireRoles(['Administrator', 'Lawyer', 'Paralegal']),
+    (req: AuthenticatedRequest, res) => {
+      const hearings = readJsonFile<HearingRecord[]>('hearings.json', []);
+      const target = hearings.find((h) => h.id === req.params.id);
+      if (!target) {
+        res.status(404).json({ error: 'Hearing not found.' });
+        return;
+      }
+      writeJsonFile(
+        'hearings.json',
+        hearings.filter((h) => h.id !== target.id)
+      );
+      recordActivity(req.authUser!.name, req.authUser!.role, 'Removed hearing', 'Hearing', target.id, target.title);
+      res.json({ ok: true });
+    }
+  );
+
+  // ---------------- Tasks ----------------
+  router.get('/tasks', (_req, res) => {
+    const tasks = readJsonFile<TaskRecord[]>('tasks.json', []);
+    res.json(tasks.sort((a, b) => a.dueDate.localeCompare(b.dueDate)));
+  });
+
+  router.post('/tasks', (req: AuthenticatedRequest, res) => {
+    const title = asTrimmedString(req.body?.title, 180);
+    if (!title || !isValidIsoDate(req.body?.dueDate)) {
+      res.status(400).json({ error: 'Task title and valid due date are required.' });
+      return;
+    }
+    const status: TaskStatus = VALID_TASK_STATUSES.includes(req.body?.status)
+      ? req.body.status
+      : 'Pending';
+    const priority: PriorityLevel = VALID_PRIORITIES.includes(req.body?.priority)
+      ? req.body.priority
+      : 'Medium';
+    const task: TaskRecord = {
+      id: createId('tsk'),
+      title,
+      description: asTrimmedString(req.body?.description, 1500),
+      caseId: asTrimmedString(req.body?.caseId, 60) || undefined,
+      clientId: asTrimmedString(req.body?.clientId, 60) || undefined,
+      assigneeId: asTrimmedString(req.body?.assigneeId, 60) || req.authUser!.id,
+      priority,
+      dueDate: req.body.dueDate,
+      status,
+      completedAt: status === 'Completed' ? new Date().toISOString().slice(0, 10) : undefined,
+      completedBy: status === 'Completed' ? req.authUser!.name : undefined,
+      createdAt: new Date().toISOString().slice(0, 10),
+    };
+    const tasks = readJsonFile<TaskRecord[]>('tasks.json', []);
+    tasks.push(task);
+    writeJsonFile('tasks.json', tasks);
+    recordActivity(req.authUser!.name, req.authUser!.role, 'Created task', 'Task', task.id, task.title);
+    res.status(201).json(task);
+  });
+
+  router.put('/tasks/:id', (req: AuthenticatedRequest, res) => {
+    const tasks = readJsonFile<TaskRecord[]>('tasks.json', []);
+    const idx = tasks.findIndex((t) => t.id === req.params.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Task not found.' });
+      return;
+    }
+    const existing = tasks[idx];
+    const nextStatus: TaskStatus = VALID_TASK_STATUSES.includes(req.body?.status)
+      ? req.body.status
+      : existing.status;
+    const isJustCompleted = nextStatus === 'Completed' && existing.status !== 'Completed';
+    const isReopened = nextStatus !== 'Completed' && existing.status === 'Completed';
+
+    const updated: TaskRecord = {
+      ...existing,
+      title: asTrimmedString(req.body?.title ?? existing.title, 180),
+      description: asTrimmedString(req.body?.description ?? existing.description, 1500),
+      caseId: req.body?.caseId !== undefined ? asTrimmedString(req.body.caseId, 60) || undefined : existing.caseId,
+      clientId: req.body?.clientId !== undefined ? asTrimmedString(req.body.clientId, 60) || undefined : existing.clientId,
+      assigneeId: asTrimmedString(req.body?.assigneeId ?? existing.assigneeId, 60),
+      priority: VALID_PRIORITIES.includes(req.body?.priority) ? req.body.priority : existing.priority,
+      dueDate: isValidIsoDate(req.body?.dueDate) ? req.body.dueDate : existing.dueDate,
+      status: nextStatus,
+      completedAt: isJustCompleted
+        ? new Date().toISOString().slice(0, 10)
+        : isReopened
+        ? undefined
+        : existing.completedAt,
+      completedBy: isJustCompleted
+        ? req.authUser!.name
+        : isReopened
+        ? undefined
+        : existing.completedBy,
+    };
+    tasks[idx] = updated;
+    writeJsonFile('tasks.json', tasks);
+    recordActivity(
+      req.authUser!.name,
+      req.authUser!.role,
+      isJustCompleted ? 'Completed task' : 'Updated task',
+      'Task',
+      updated.id,
+      updated.title
+    );
+    res.json(updated);
+  });
+
+  router.delete('/tasks/:id', (req: AuthenticatedRequest, res) => {
+    const tasks = readJsonFile<TaskRecord[]>('tasks.json', []);
+    const target = tasks.find((t) => t.id === req.params.id);
+    if (!target) {
+      res.status(404).json({ error: 'Task not found.' });
+      return;
+    }
+    writeJsonFile(
+      'tasks.json',
+      tasks.filter((t) => t.id !== target.id)
+    );
+    recordActivity(req.authUser!.name, req.authUser!.role, 'Deleted task', 'Task', target.id, target.title);
+    res.json({ ok: true });
+  });
+
+  // ---------------- Time Tracking ----------------
+  router.get('/time-entries', (_req, res) => {
+    const entries = readJsonFile<TimeEntryRecord[]>('time_entries.json', []);
+    res.json(entries.sort((a, b) => b.date.localeCompare(a.date)));
+  });
+
+  router.post('/time-entries', (req: AuthenticatedRequest, res) => {
+    const caseId = asTrimmedString(req.body?.caseId, 60);
+    const activity = asTrimmedString(req.body?.activity, 120);
+    const durationMinutes = Math.round(asPositiveNumber(req.body?.durationMinutes, 0));
+    if (!caseId || !activity || durationMinutes <= 0 || durationMinutes > 1440) {
+      res.status(400).json({ error: 'Case, activity, and duration (1–1440 minutes) are required.' });
+      return;
+    }
+    const users = readJsonFile<UserRecord[]>('users.json', []);
+    const settings = getSettings();
