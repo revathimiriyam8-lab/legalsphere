@@ -177,3 +177,62 @@ export interface InvoiceRecord {
   clientId: string;
   caseId?: string;
   issueDate: string;
+  dueDate: string;
+  lineItems: InvoiceLineItem[];
+  discount: number;
+  taxRate: number;
+  subtotal: number;
+  taxAmount: number;
+  total: number;
+  amountPaid: number;
+  status: InvoiceStatus;
+  notes: string;
+  payments: InvoicePayment[];
+  createdAt: string;
+}
+
+export interface ActivityRecord {
+  id: string;
+  timestamp: string;
+  actorName: string;
+  actorRole: UserRole;
+  action: string;
+  entityType: string;
+  entityId: string;
+  detail: string;
+}
+
+export interface FirmSettings {
+  firmName: string;
+  tagline: string;
+  address: string;
+  phone: string;
+  email: string;
+  website: string;
+  taxId: string;
+  currency: string;
+  defaultTaxRate: number;
+  defaultHourlyRate: number;
+  caseNumberPrefix: string;
+  caseNumberYear: number;
+  caseNumberNextSeq: number;
+  invoicePrefix: string;
+  invoiceNextSeq: number;
+  paymentTermsDays: number;
+  practiceAreas: string[];
+  roleRates: Record<UserRole, number>;
+  disclaimer: string;
+}
+
+export interface LegalStoreData {
+  users: UserRecord[];
+  clients: ClientRecord[];
+  cases: CaseRecord[];
+  documents: DocumentRecord[];
+  hearings: HearingRecord[];
+  tasks: TaskRecord[];
+  timeEntries: TimeEntryRecord[];
+  invoices: InvoiceRecord[];
+  activities: ActivityRecord[];
+  settings: FirmSettings;
+}
