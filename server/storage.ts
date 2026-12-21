@@ -76,3 +76,42 @@ export function toCsv(headers: string[], rows: unknown[][]): string {
     ...rows.map((row) => row.map(neutralizeCsvCell).join(',')),
   ];
   return lines.join('\n');
+}
+
+export function recordActivity(
+  actorName: string,
+  actorRole: UserRole,
+  action: string,
+  entityType: string,
+  entityId: string,
+  detail: string
+): void {
+  const activities = readJsonFile<ActivityRecord[]>('activities.json', []);
+  const entry: ActivityRecord = {
+    id: createId('act'),
+    timestamp: new Date().toISOString(),
+    actorName,
+    actorRole,
+    action,
+    entityType,
+    entityId,
+    detail,
+  };
+  activities.unshift(entry);
+  writeJsonFile('activities.json', activities.slice(0, 200));
+}
+
+export function isValidIsoDate(val: unknown): val is string {
+  return typeof val === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(val);
+}
+
+export function asTrimmedString(val: unknown, maxLen = 500): string {
+  if (typeof val !== 'string') return '';
+  return val.trim().slice(0, maxLen);
+}
+
+export function asPositiveNumber(val: unknown, fallback = 0): number {
+  const n = Number(val);
+  if (!Number.isFinite(n) || n < 0) return fallback;
+  return n;
+}
