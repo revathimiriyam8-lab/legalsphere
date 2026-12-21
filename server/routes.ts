@@ -593,3 +593,152 @@ export function createApiRouter(): express.Router {
       description: asTrimmedString(req.body?.description, 1000),
       actorName: req.authUser!.name,
       category,
+    };
+    cases[idx].timeline.unshift(event);
+    writeJsonFile('cases.json', cases);
+    res.status(201).json(event);
+  });
+
+  router.delete(
+    '/cases/:id',
+    requireRoles(['Administrator', 'Lawyer']),
+    (req: AuthenticatedRequest, res) => {
+      const cases = readJsonFile<CaseRecord[]>('cases.json', []);
+      const target = cases.find((c) => c.id === req.params.id);
+      if (!target) {
+        res.status(404).json({ error: 'Case not found.' });
+        return;
+      }
+      writeJsonFile(
+        'cases.json',
+        cases.filter((c) => c.id !== target.id)
+      );
+      recordActivity(
+        req.authUser!.name,
+        req.authUser!.role,
+        'Deleted case',
+        'Case',
+        target.id,
+        `${target.caseNumber} · ${target.title}`
+      );
+      res.json({ ok: true });
+    }
+  );
+
+  // ---------------- Documents & Local Storage ----------------
+  router.get('/documents', (_req, res) => {
+    const documents = readJsonFile<DocumentRecord[]>('documents.json', []);
+    res.json(documents);
+  });
+
+  router.post(
+    '/documents',
+    (req: AuthenticatedRequest, res, next) => {
+      uploadMiddleware.single('file')(req, res, (err: unknown) => {
+        if (err) {
+          const message = err instanceof Error ? err.message : 'File upload failed.';
+          res.status(400).json({ error: message });
+          return;
+        }
+        next();
+      });
+    },
+    (req: AuthenticatedRequest, res) => {
+      const file = req.file;
+      if (!file) {
+        res.status(400).json({ error: 'Please select a document file to upload.' });
+        return;
+      }
+      const title = asTrimmedString(req.body?.title, 160);
+      const caseId = asTrimmedString(req.body?.caseId, 60);
+      if (!title || !caseId) {
+        try {
+          fs.unlinkSync(resolveSafeUploadPath(file.filename));
+        } catch {
+          // ignore cleanup failure
+        }
+        res.status(400).json({ error: 'Document title and associated case are required.' });
+        return;
+      }
+
+      const category: DocumentCategory = VALID_DOC_CATEGORIES.includes(req.body?.category)
+        ? req.body.category
+        : 'Other';
+      const today = new Date().toISOString().slice(0, 10);
+      const docDate = isValidIsoDate(req.body?.documentDate) ? req.body.documentDate : today;
+      const safeOriginal = sanitizeOriginalFileName(file.originalname);
+
+      const newDoc: DocumentRecord = {
+        id: createId('doc'),
+        title,
+        category,
+        documentDate: docDate,
+        caseId,
+        description: asTrimmedString(req.body?.description, 1500),
+        currentVersion: 1,
+        versions: [
+          {
+            version: 1,
+            storedFileName: file.filename,
+            originalFileName: safeOriginal,
+            mimeType: file.mimetype || 'application/octet-stream',
+            sizeBytes: file.size,
+            uploadedBy: req.authUser!.name,
+            uploadedAt: today,
+            notes: asTrimmedString(req.body?.notes, 500) || 'Initial version uploaded.',
+          },
+        ],
+        createdAt: today,
+        updatedAt: today,
+      };
+
+      const docs = readJsonFile<DocumentRecord[]>('documents.json', []);
+      docs.unshift(newDoc);
+      writeJsonFile('documents.json', docs);
+
+      // Append to case timeline
+      const cases = readJsonFile<CaseRecord[]>('cases.json', []);
+      const cIdx = cases.findIndex((c) => c.id === caseId);
+      if (cIdx !== -1) {
+        cases[cIdx].timeline.unshift({
+          id: createId('tl'),
+          date: today,
+          title: `Document uploaded: ${title}`,
+          description: `Category: ${category} · Version 1`,
+          actorName: req.authUser!.name,
+          category: 'Document',
+        });
+        writeJsonFile('cases.json', cases);
+      }
+
+      recordActivity(req.authUser!.name, req.authUser!.role, 'Uploaded document', 'Document', newDoc.id, newDoc.title);
+      res.status(201).json(newDoc);
+    }
+  );
+
+  router.post(
+    '/documents/:id/versions',
+    (req: AuthenticatedRequest, res, next) => {
+      uploadMiddleware.single('file')(req, res, (err: unknown) => {
+        if (err) {
+          const message = err instanceof Error ? err.message : 'Version upload failed.';
+          res.status(400).json({ error: message });
+          return;
+        }
+        next();
+      });
+    },
+    (req: AuthenticatedRequest, res) => {
+      const file = req.file;
+      if (!file) {
+        res.status(400).json({ error: 'Please select a file for the new version.' });
+        return;
+      }
+      const docs = readJsonFile<DocumentRecord[]>('documents.json', []);
+      const idx = docs.findIndex((d) => d.id === req.params.id);
+      if (idx === -1) {
+        try {
+          fs.unlinkSync(resolveSafeUploadPath(file.filename));
+        } catch {
+          // ignore
+        }
