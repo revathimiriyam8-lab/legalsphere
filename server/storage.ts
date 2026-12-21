@@ -37,3 +37,42 @@ export function resolveSafeUploadPath(storedFileName: string): string {
 }
 
 export function readJsonFile<T>(filename: string, fallback: T): T {
+  ensureDirectories();
+  const target = resolveSafeDataPath(filename);
+  if (!fs.existsSync(target)) {
+    return fallback;
+  }
+  const raw = fs.readFileSync(target, 'utf-8');
+  return JSON.parse(raw) as T;
+}
+
+export function writeJsonFile<T>(filename: string, data: T): void {
+  ensureDirectories();
+  const target = resolveSafeDataPath(filename);
+  const tempPath = `${target}.${crypto.randomBytes(4).toString('hex')}.tmp`;
+  fs.writeFileSync(tempPath, JSON.stringify(data, null, 2), 'utf-8');
+  fs.renameSync(tempPath, target);
+}
+
+export function createId(prefix: string): string {
+  return `${prefix}_${crypto.randomBytes(6).toString('hex')}`;
+}
+
+export function sanitizeOriginalFileName(name: string): string {
+  const base = path.basename(name || 'document');
+  const cleaned = base.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/_{2,}/g, '_');
+  return cleaned.slice(0, 120) || 'document';
+}
+
+export function neutralizeCsvCell(value: unknown): string {
+  const str = String(value ?? '');
+  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+export function toCsv(headers: string[], rows: unknown[][]): string {
+  const lines = [
+    headers.map(neutralizeCsvCell).join(','),
+    ...rows.map((row) => row.map(neutralizeCsvCell).join(',')),
+  ];
+  return lines.join('\n');
