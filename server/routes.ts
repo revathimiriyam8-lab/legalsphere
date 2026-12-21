@@ -1188,3 +1188,151 @@ export function createApiRouter(): express.Router {
         total,
         amountPaid: 0,
         status,
+        notes: asTrimmedString(req.body?.notes, 1000),
+        payments: [],
+        createdAt: new Date().toISOString().slice(0, 10),
+      };
+
+      const invoices = readJsonFile<InvoiceRecord[]>('invoices.json', []);
+      invoices.unshift(invoice);
+      writeJsonFile('invoices.json', invoices);
+
+      // Mark referenced time entries as invoiced
+      const linkedTimeIds = new Set(
+        lineItems.map((i) => i.timeEntryId).filter((v): v is string => Boolean(v))
+      );
+      if (linkedTimeIds.size > 0) {
+        const timeEntries = readJsonFile<TimeEntryRecord[]>('time_entries.json', []);
+        let changed = false;
+        for (const te of timeEntries) {
+          if (linkedTimeIds.has(te.id)) {
+            te.invoicedId = invoice.id;
+            changed = true;
+          }
+        }
+        if (changed) writeJsonFile('time_entries.json', timeEntries);
+      }
+
+      recordActivity(
+        req.authUser!.name,
+        req.authUser!.role,
+        'Created invoice',
+        'Invoice',
+        invoice.id,
+        `${invoice.invoiceNumber} · $${invoice.total.toFixed(2)}`
+      );
+      res.status(201).json(invoice);
+    }
+  );
+
+  router.put(
+    '/invoices/:id/status',
+    requireRoles(['Administrator', 'Lawyer', 'Office Staff']),
+    (req: AuthenticatedRequest, res) => {
+      const invoices = readJsonFile<InvoiceRecord[]>('invoices.json', []);
+      const idx = invoices.findIndex((i) => i.id === req.params.id);
+      if (idx === -1) {
+        res.status(404).json({ error: 'Invoice not found.' });
+        return;
+      }
+      const nextStatus: InvoiceStatus = req.body?.status;
+      if (!VALID_INVOICE_STATUSES.includes(nextStatus)) {
+        res.status(400).json({ error: 'Invalid invoice status.' });
+        return;
+      }
+      invoices[idx].status = nextStatus;
+      writeJsonFile('invoices.json', invoices);
+      recordActivity(
+        req.authUser!.name,
+        req.authUser!.role,
+        `Marked invoice ${nextStatus}`,
+        'Invoice',
+        invoices[idx].id,
+        invoices[idx].invoiceNumber
+      );
+      res.json(invoices[idx]);
+    }
+  );
+
+  router.post(
+    '/invoices/:id/payments',
+    requireRoles(['Administrator', 'Lawyer', 'Office Staff']),
+    (req: AuthenticatedRequest, res) => {
+      const invoices = readJsonFile<InvoiceRecord[]>('invoices.json', []);
+      const idx = invoices.findIndex((i) => i.id === req.params.id);
+      if (idx === -1) {
+        res.status(404).json({ error: 'Invoice not found.' });
+        return;
+      }
+      const amount = Number(asPositiveNumber(req.body?.amount, 0).toFixed(2));
+      if (amount <= 0) {
+        res.status(400).json({ error: 'Payment amount must be greater than zero.' });
+        return;
+      }
+      const method = ['Bank Transfer', 'Check', 'Card', 'Trust Account', 'Cash'].includes(
+        req.body?.method
+      )
+        ? req.body.method
+        : 'Bank Transfer';
+      const payment = {
+        id: createId('pay'),
+        date: isValidIsoDate(req.body?.date) ? req.body.date : new Date().toISOString().slice(0, 10),
+        amount,
+        method,
+        reference: asTrimmedString(req.body?.reference, 80),
+        recordedBy: req.authUser!.name,
+      };
+      invoices[idx].payments.push(payment);
+      invoices[idx].amountPaid = Number(
+        invoices[idx].payments.reduce((s, p) => s + p.amount, 0).toFixed(2)
+      );
+      if (invoices[idx].amountPaid >= invoices[idx].total - 0.005) {
+        invoices[idx].status = 'Paid';
+      } else if (invoices[idx].status === 'Draft') {
+        invoices[idx].status = 'Issued';
+      }
+      writeJsonFile('invoices.json', invoices);
+      recordActivity(
+        req.authUser!.name,
+        req.authUser!.role,
+        'Recorded payment',
+        'Invoice',
+        invoices[idx].id,
+        `${invoices[idx].invoiceNumber} · $${amount.toFixed(2)}`
+      );
+      res.status(201).json(invoices[idx]);
+    }
+  );
+
+  router.delete(
+    '/invoices/:id',
+    requireRoles(['Administrator', 'Lawyer']),
+    (req: AuthenticatedRequest, res) => {
+      const invoices = readJsonFile<InvoiceRecord[]>('invoices.json', []);
+      const target = invoices.find((i) => i.id === req.params.id);
+      if (!target) {
+        res.status(404).json({ error: 'Invoice not found.' });
+        return;
+      }
+      writeJsonFile(
+        'invoices.json',
+        invoices.filter((i) => i.id !== target.id)
+      );
+      recordActivity(req.authUser!.name, req.authUser!.role, 'Deleted invoice', 'Invoice', target.id, target.invoiceNumber);
+      res.json({ ok: true });
+    }
+  );
+
+  // ---------------- Legal Team ----------------
+  router.get('/team', (_req, res) => {
+    const users = readJsonFile<UserRecord[]>('users.json', []);
+    const summary = computeDashboardSummary();
+    const result = users.map((u) => {
+      const load = summary.workload.find((w) => w.userId === u.id);
+      return {
+        ...toPublicUser(u),
+        assignedCases: load?.assignedCases ?? 0,
+        openTasks: load?.openTasks ?? 0,
+        totalHours: load?.totalHours ?? 0,
+        billableHours: load?.billableHours ?? 0,
+      };
