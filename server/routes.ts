@@ -742,3 +742,151 @@ export function createApiRouter(): express.Router {
         } catch {
           // ignore
         }
+        res.status(404).json({ error: 'Document not found.' });
+        return;
+      }
+      const doc = docs[idx];
+      const nextVersion = doc.currentVersion + 1;
+      const today = new Date().toISOString().slice(0, 10);
+      const safeOriginal = sanitizeOriginalFileName(file.originalname);
+
+      doc.versions.push({
+        version: nextVersion,
+        storedFileName: file.filename,
+        originalFileName: safeOriginal,
+        mimeType: file.mimetype || 'application/octet-stream',
+        sizeBytes: file.size,
+        uploadedBy: req.authUser!.name,
+        uploadedAt: today,
+        notes: asTrimmedString(req.body?.notes, 500) || `Version ${nextVersion} uploaded.`,
+      });
+      doc.currentVersion = nextVersion;
+      doc.updatedAt = today;
+      docs[idx] = doc;
+      writeJsonFile('documents.json', docs);
+
+      recordActivity(
+        req.authUser!.name,
+        req.authUser!.role,
+        `Uploaded document v${nextVersion}`,
+        'Document',
+        doc.id,
+        doc.title
+      );
+      res.status(201).json(doc);
+    }
+  );
+
+  router.get('/documents/:id/download', (req, res) => {
+    const docs = readJsonFile<DocumentRecord[]>('documents.json', []);
+    const doc = docs.find((d) => d.id === req.params.id);
+    if (!doc) {
+      res.status(404).json({ error: 'Document not found.' });
+      return;
+    }
+    const requestedVersion = Number(req.query.version) || doc.currentVersion;
+    const versionRec =
+      doc.versions.find((v) => v.version === requestedVersion) ||
+      doc.versions[doc.versions.length - 1];
+    if (!versionRec) {
+      res.status(404).json({ error: 'Document version file not found.' });
+      return;
+    }
+
+    try {
+      const targetPath = resolveSafeUploadPath(versionRec.storedFileName);
+      if (!fs.existsSync(targetPath)) {
+        res.status(404).json({ error: 'Stored file missing on server.' });
+        return;
+      }
+      res.download(targetPath, sanitizeOriginalFileName(versionRec.originalFileName));
+    } catch {
+      res.status(400).json({ error: 'Invalid document path.' });
+    }
+  });
+
+  router.delete(
+    '/documents/:id',
+    requireRoles(['Administrator', 'Lawyer', 'Paralegal']),
+    (req: AuthenticatedRequest, res) => {
+      const docs = readJsonFile<DocumentRecord[]>('documents.json', []);
+      const target = docs.find((d) => d.id === req.params.id);
+      if (!target) {
+        res.status(404).json({ error: 'Document not found.' });
+        return;
+      }
+      for (const v of target.versions) {
+        try {
+          const p = resolveSafeUploadPath(v.storedFileName);
+          if (fs.existsSync(p)) fs.unlinkSync(p);
+        } catch {
+          // ignore invalid paths during cleanup
+        }
+      }
+      writeJsonFile(
+        'documents.json',
+        docs.filter((d) => d.id !== target.id)
+      );
+      recordActivity(req.authUser!.name, req.authUser!.role, 'Deleted document', 'Document', target.id, target.title);
+      res.json({ ok: true });
+    }
+  );
+
+  // ---------------- Hearings ----------------
+  router.get('/hearings', (_req, res) => {
+    const hearings = readJsonFile<HearingRecord[]>('hearings.json', []);
+    res.json(
+      hearings.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))
+    );
+  });
+
+  router.post('/hearings', (req: AuthenticatedRequest, res) => {
+    const title = asTrimmedString(req.body?.title, 160);
+    const caseId = asTrimmedString(req.body?.caseId, 60);
+    const date = req.body?.date;
+    if (!title || !caseId || !isValidIsoDate(date)) {
+      res.status(400).json({ error: 'Hearing title, case, and valid date are required.' });
+      return;
+    }
+    const status = ['Scheduled', 'Completed', 'Adjourned', 'Cancelled'].includes(req.body?.status)
+      ? req.body.status
+      : 'Scheduled';
+    const hearing: HearingRecord = {
+      id: createId('hrg'),
+      caseId,
+      title,
+      hearingType: asTrimmedString(req.body?.hearingType, 80) || 'Status Conference',
+      courtVenue: asTrimmedString(req.body?.courtVenue, 160),
+      courtroom: asTrimmedString(req.body?.courtroom, 80),
+      judge: asTrimmedString(req.body?.judge, 120),
+      date,
+      time: asTrimmedString(req.body?.time, 16) || '09:30',
+      preparationNotes: asTrimmedString(req.body?.preparationNotes, 2000),
+      status,
+      createdBy: req.authUser!.name,
+      createdAt: new Date().toISOString().slice(0, 10),
+    };
+    const hearings = readJsonFile<HearingRecord[]>('hearings.json', []);
+    hearings.push(hearing);
+    writeJsonFile('hearings.json', hearings);
+    recordActivity(req.authUser!.name, req.authUser!.role, 'Scheduled hearing', 'Hearing', hearing.id, `${hearing.title} · ${hearing.date}`);
+    res.status(201).json(hearing);
+  });
+
+  router.put('/hearings/:id', (req: AuthenticatedRequest, res) => {
+    const hearings = readJsonFile<HearingRecord[]>('hearings.json', []);
+    const idx = hearings.findIndex((h) => h.id === req.params.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Hearing not found.' });
+      return;
+    }
+    const existing = hearings[idx];
+    const updated: HearingRecord = {
+      ...existing,
+      caseId: asTrimmedString(req.body?.caseId ?? existing.caseId, 60),
+      title: asTrimmedString(req.body?.title ?? existing.title, 160),
+      hearingType: asTrimmedString(req.body?.hearingType ?? existing.hearingType, 80),
+      courtVenue: asTrimmedString(req.body?.courtVenue ?? existing.courtVenue, 160),
+      courtroom: asTrimmedString(req.body?.courtroom ?? existing.courtroom, 80),
+      judge: asTrimmedString(req.body?.judge ?? existing.judge, 120),
+      date: isValidIsoDate(req.body?.date) ? req.body.date : existing.date,
