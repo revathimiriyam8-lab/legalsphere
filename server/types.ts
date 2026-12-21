@@ -117,3 +117,63 @@ export interface HearingRecord {
   status: 'Scheduled' | 'Completed' | 'Adjourned' | 'Cancelled';
   createdBy: string;
   createdAt: string;
+}
+
+export type TaskStatus = 'Pending' | 'In Progress' | 'Completed' | 'Cancelled';
+
+export interface TaskRecord {
+  id: string;
+  title: string;
+  description: string;
+  caseId?: string;
+  clientId?: string;
+  assigneeId: string;
+  priority: PriorityLevel;
+  dueDate: string;
+  status: TaskStatus;
+  completedAt?: string;
+  completedBy?: string;
+  createdAt: string;
+}
+
+export interface TimeEntryRecord {
+  id: string;
+  caseId: string;
+  userId: string;
+  date: string;
+  durationMinutes: number;
+  activity: string;
+  description: string;
+  billable: boolean;
+  hourlyRate: number;
+  invoicedId?: string;
+  createdAt: string;
+}
+
+export interface InvoiceLineItem {
+  id: string;
+  description: string;
+  kind: 'Service' | 'Time' | 'Fixed Fee' | 'Expense';
+  quantity: number;
+  rate: number;
+  amount: number;
+  timeEntryId?: string;
+}
+
+export interface InvoicePayment {
+  id: string;
+  date: string;
+  amount: number;
+  method: 'Bank Transfer' | 'Check' | 'Card' | 'Trust Account' | 'Cash';
+  reference: string;
+  recordedBy: string;
+}
+
+export type InvoiceStatus = 'Draft' | 'Issued' | 'Paid' | 'Overdue' | 'Cancelled';
+
+export interface InvoiceRecord {
+  id: string;
+  invoiceNumber: string;
+  clientId: string;
+  caseId?: string;
+  issueDate: string;
