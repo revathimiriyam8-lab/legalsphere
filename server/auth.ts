@@ -53,3 +53,57 @@ export interface AuthenticatedRequest extends Request {
   authUser?: PublicUser;
   authToken?: string;
 }
+
+function extractBearerToken(req: Request): string | null {
+  const header = req.headers.authorization;
+  if (!header || !header.startsWith('Bearer ')) return null;
+  const token = header.slice('Bearer '.length).trim();
+  return token.length > 10 ? token : null;
+}
+
+export function requireAuth(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+): void {
+  const token = extractBearerToken(req);
+  if (!token) {
+    res.status(401).json({ error: 'Authentication required' });
+    return;
+  }
+
+  const session = sessions.get(token);
+  if (!session || session.expiresAt < Date.now()) {
+    if (session) sessions.delete(token);
+    res.status(401).json({ error: 'Session expired. Please sign in again.' });
+    return;
+  }
+
+  const users = readJsonFile<UserRecord[]>('users.json', []);
+  const user = users.find((u) => u.id === session.userId && u.active);
+  if (!user) {
+    sessions.delete(token);
+    res.status(401).json({ error: 'Account not found or inactive' });
+    return;
+  }
+
+  req.authUser = toPublicUser(user);
+  req.authToken = token;
+  next();
+}
+
+export function requireRoles(allowed: UserRole[]) {
+  return (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
+    if (!req.authUser) {
+      res.status(401).json({ error: 'Authentication required' });
+      return;
+    }
+    if (!allowed.includes(req.authUser.role)) {
+      res.status(403).json({
+        error: `This action requires one of the following roles: ${allowed.join(', ')}`,
+      });
+      return;
+    }
+    next();
+  };
+}
