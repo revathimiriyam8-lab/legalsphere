@@ -141,3 +141,74 @@ export function computeDashboardSummary() {
         .reduce((sum, e) => sum + e.durationMinutes, 0);
       const billableMinutes = timeEntries
         .filter((e) => e.userId === u.id && e.billable)
+        .reduce((sum, e) => sum + e.durationMinutes, 0);
+      return {
+        userId: u.id,
+        name: u.name,
+        role: u.role,
+        title: u.title,
+        practiceAreas: u.practiceAreas,
+        hourlyRate: u.hourlyRate,
+        assignedCases,
+        openTasks,
+        totalHours: Number((minutes / 60).toFixed(1)),
+        billableHours: Number((billableMinutes / 60).toFixed(1)),
+      };
+    });
+
+  const billableMinutesTotal = timeEntries
+    .filter((e) => e.billable)
+    .reduce((sum, e) => sum + e.durationMinutes, 0);
+  const nonBillableMinutesTotal = timeEntries
+    .filter((e) => !e.billable)
+    .reduce((sum, e) => sum + e.durationMinutes, 0);
+  const totalBillableValue = Number(
+    timeEntries
+      .filter((e) => e.billable)
+      .reduce((sum, e) => sum + (e.durationMinutes / 60) * e.hourlyRate, 0)
+      .toFixed(2)
+  );
+
+  // Client activity report
+  const clientActivity = clients.map((cl) => {
+    const clientCases = cases.filter((c) => c.clientId === cl.id).length;
+    const clientInvoices = invoices.filter((inv) => inv.clientId === cl.id);
+    const billed = Number(clientInvoices.reduce((s, inv) => s + inv.total, 0).toFixed(2));
+    const paid = Number(clientInvoices.reduce((s, inv) => s + inv.amountPaid, 0).toFixed(2));
+    return {
+      clientId: cl.id,
+      name: cl.name,
+      clientType: cl.clientType,
+      status: cl.status,
+      caseCount: clientCases,
+      interactions: cl.interactions.length,
+      billed,
+      paid,
+      outstanding: Number(Math.max(0, billed - paid).toFixed(2)),
+    };
+  });
+
+  return {
+    metrics: {
+      activeCases,
+      totalCases: cases.length,
+      newClients,
+      totalClients: clients.length,
+      upcomingHearings: upcomingHearingsList.length,
+      pendingTasks,
+      overdueTasks,
+      outstandingInvoiceCount: outstandingInvoices.length,
+      outstandingAmount,
+      collectedRevenue,
+      billableHours: Number((billableMinutesTotal / 60).toFixed(1)),
+      nonBillableHours: Number((nonBillableMinutesTotal / 60).toFixed(1)),
+      totalBillableValue,
+    },
+    upcomingHearings: upcomingHearingsList.slice(0, 5),
+    caseStatusOverview,
+    casesByPracticeArea,
+    monthlyBilling,
+    workload,
+    clientActivity,
+  };
+}
