@@ -1485,3 +1485,151 @@ export function createApiRouter(): express.Router {
       payload = hearings;
       csv = toCsv(
         ['Date', 'Time', 'Title', 'Case #', 'Type', 'Venue', 'Courtroom', 'Judge', 'Status'],
+        hearings.map((h) => [
+          h.date,
+          h.time,
+          h.title,
+          cases.find((c) => c.id === h.caseId)?.caseNumber || h.caseId,
+          h.hearingType,
+          h.courtVenue,
+          h.courtroom,
+          h.judge,
+          h.status,
+        ])
+      );
+    } else if (entity === 'reports') {
+      const summary = computeDashboardSummary();
+      payload = summary;
+      csv = toCsv(
+        ['Practice Area', 'Case Count'],
+        summary.casesByPracticeArea.map((r) => [r.practiceArea, r.count])
+      );
+      filename = 'legalsphere_practice_report';
+    } else {
+      res.status(404).json({ error: 'Unknown export entity.' });
+      return;
+    }
+
+    if (format === 'json') {
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}.json"`);
+      res.send(JSON.stringify(payload, null, 2));
+    } else {
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}.csv"`);
+      res.send(csv);
+    }
+  });
+
+  // ---------------- Settings, Backup & Restore ----------------
+  router.get('/settings', (_req, res) => {
+    res.json(getSettings());
+  });
+
+  router.put(
+    '/settings',
+    requireRoles(['Administrator']),
+    (req: AuthenticatedRequest, res) => {
+      const current = getSettings();
+      const practiceAreas = Array.isArray(req.body?.practiceAreas)
+        ? Array.from(
+            new Set(
+              req.body.practiceAreas
+                .map((p: unknown) => asTrimmedString(p, 80))
+                .filter((p: string) => p.length > 0)
+            )
+          )
+        : current.practiceAreas;
+
+      const updated: FirmSettings = {
+        ...current,
+        firmName: asTrimmedString(req.body?.firmName ?? current.firmName, 140) || current.firmName,
+        tagline: asTrimmedString(req.body?.tagline ?? current.tagline, 180),
+        address: asTrimmedString(req.body?.address ?? current.address, 260),
+        phone: asTrimmedString(req.body?.phone ?? current.phone, 50),
+        email: asTrimmedString(req.body?.email ?? current.email, 160),
+        website: asTrimmedString(req.body?.website ?? current.website, 160),
+        taxId: asTrimmedString(req.body?.taxId ?? current.taxId, 60),
+        currency: asTrimmedString(req.body?.currency ?? current.currency, 8).toUpperCase() || 'USD',
+        defaultTaxRate: Math.min(50, asPositiveNumber(req.body?.defaultTaxRate ?? current.defaultTaxRate, 0)),
+        defaultHourlyRate: asPositiveNumber(req.body?.defaultHourlyRate ?? current.defaultHourlyRate, 350),
+        caseNumberPrefix:
+          asTrimmedString(req.body?.caseNumberPrefix ?? current.caseNumberPrefix, 12)
+            .toUpperCase()
+            .replace(/[^A-Z0-9]/g, '') || 'LS',
+        caseNumberYear: Math.round(asPositiveNumber(req.body?.caseNumberYear ?? current.caseNumberYear, current.caseNumberYear)),
+        caseNumberNextSeq: Math.max(1, Math.round(asPositiveNumber(req.body?.caseNumberNextSeq ?? current.caseNumberNextSeq, current.caseNumberNextSeq))),
+        invoicePrefix:
+          asTrimmedString(req.body?.invoicePrefix ?? current.invoicePrefix, 12)
+            .toUpperCase()
+            .replace(/[^A-Z0-9]/g, '') || 'INV',
+        invoiceNextSeq: Math.max(1, Math.round(asPositiveNumber(req.body?.invoiceNextSeq ?? current.invoiceNextSeq, current.invoiceNextSeq))),
+        paymentTermsDays: Math.min(180, Math.max(1, Math.round(asPositiveNumber(req.body?.paymentTermsDays ?? current.paymentTermsDays, 30)))),
+        practiceAreas: practiceAreas.length > 0 ? (practiceAreas as string[]) : current.practiceAreas,
+        roleRates: {
+          Administrator: asPositiveNumber(req.body?.roleRates?.Administrator ?? current.roleRates.Administrator, 460),
+          Lawyer: asPositiveNumber(req.body?.roleRates?.Lawyer ?? current.roleRates.Lawyer, 365),
+          Paralegal: asPositiveNumber(req.body?.roleRates?.Paralegal ?? current.roleRates.Paralegal, 175),
+          'Office Staff': asPositiveNumber(req.body?.roleRates?.['Office Staff'] ?? current.roleRates['Office Staff'], 110),
+        },
+        disclaimer: asTrimmedString(req.body?.disclaimer ?? current.disclaimer, 600) || current.disclaimer,
+      };
+      writeJsonFile('settings.json', updated);
+      recordActivity(req.authUser!.name, req.authUser!.role, 'Updated firm settings', 'Settings', 'firm', updated.firmName);
+      res.json(updated);
+    }
+  );
+
+  router.get(
+    '/settings/backup',
+    requireRoles(['Administrator']),
+    (_req, res) => {
+      const backup = {
+        exportedAt: new Date().toISOString(),
+        app: 'LegalSphere',
+        clients: readJsonFile<ClientRecord[]>('clients.json', []),
+        cases: readJsonFile<CaseRecord[]>('cases.json', []),
+        documents: readJsonFile<DocumentRecord[]>('documents.json', []),
+        hearings: readJsonFile<HearingRecord[]>('hearings.json', []),
+        tasks: readJsonFile<TaskRecord[]>('tasks.json', []),
+        timeEntries: readJsonFile<TimeEntryRecord[]>('time_entries.json', []),
+        invoices: readJsonFile<InvoiceRecord[]>('invoices.json', []),
+        activities: readJsonFile<ActivityRecord[]>('activities.json', []),
+        settings: getSettings(),
+      };
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename="legalsphere_backup_${new Date().toISOString().slice(0, 10)}.json"`
+      );
+      res.send(JSON.stringify(backup, null, 2));
+    }
+  );
+
+  router.post(
+    '/settings/restore',
+    requireRoles(['Administrator']),
+    (req: AuthenticatedRequest, res) => {
+      const body = req.body;
+      if (!body || body.app !== 'LegalSphere' || !Array.isArray(body.clients) || !Array.isArray(body.cases)) {
+        res.status(400).json({ error: 'Invalid backup JSON file format.' });
+        return;
+      }
+      writeJsonFile('clients.json', body.clients);
+      writeJsonFile('cases.json', body.cases);
+      if (Array.isArray(body.documents)) writeJsonFile('documents.json', body.documents);
+      if (Array.isArray(body.hearings)) writeJsonFile('hearings.json', body.hearings);
+      if (Array.isArray(body.tasks)) writeJsonFile('tasks.json', body.tasks);
+      if (Array.isArray(body.timeEntries)) writeJsonFile('time_entries.json', body.timeEntries);
+      if (Array.isArray(body.invoices)) writeJsonFile('invoices.json', body.invoices);
+      if (Array.isArray(body.activities)) writeJsonFile('activities.json', body.activities);
+      if (body.settings && typeof body.settings === 'object') {
+        writeJsonFile('settings.json', { ...getSettings(), ...body.settings });
+      }
+      recordActivity(req.authUser!.name, req.authUser!.role, 'Restored backup archive', 'Settings', 'backup', 'Full practice records restored');
+      res.json({ ok: true });
+    }
+  );
+
+  return router;
+}
