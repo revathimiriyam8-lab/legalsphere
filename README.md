@@ -51,3 +51,56 @@ npm install
 
 ```bash
 npm run dev
+```
+
+By default, the server starts on `http://localhost:3000` (you can override this by setting the `PORT` environment variable).
+
+### Other Scripts
+
+- `npm run build` — Build the production frontend bundle into `dist/`
+- `npm start` — Start the server (`tsx server.ts`)
+- `npm run lint` — Run TypeScript type checking (`tsc --noEmit`)
+
+## Project Structure
+
+```text
+legalsphere/
+├── server.ts
+├── server/
+│   ├── auth.ts
+│   ├── routes.ts
+│   ├── seed.ts
+│   ├── services.ts
+│   ├── storage.ts
+│   └── types.ts
+├── src/
+│   ├── App.tsx
+│   ├── main.tsx
+│   ├── api.ts
+│   ├── types.ts
+│   ├── index.css
+│   ├── assets/
+│   └── components/
+├── data/
+├── uploads/
+├── index.html
+├── package.json
+├── tsconfig.json
+├── vite.config.ts
+└── README.md
+```
+
+## User Roles
+
+- **Administrator:** Manages firm operations, settings, and users.
+- **Lawyer:** Manages assigned cases, clients, hearings, and legal work records.
+- **Paralegal:** Supports document management, case organization, and tasks.
+- **Office Staff:** Manages administrative activities and scheduling.
+
+## Important Note
+
+LegalSphere is an administrative productivity application. It does not provide legal advice, verify legal documents, or replace professional legal judgment.
+
+## Project Goal
+
+To demonstrate legal office workflow management, case tracking, document organization, deadline management, time tracking, and billing automation using TypeScript, Express, and React.
