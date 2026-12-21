@@ -1336,3 +1336,152 @@ export function createApiRouter(): express.Router {
         totalHours: load?.totalHours ?? 0,
         billableHours: load?.billableHours ?? 0,
       };
+    });
+    res.json(result);
+  });
+
+  router.put(
+    '/team/:id',
+    requireRoles(['Administrator']),
+    (req: AuthenticatedRequest, res) => {
+      const users = readJsonFile<UserRecord[]>('users.json', []);
+      const idx = users.findIndex((u) => u.id === req.params.id);
+      if (idx === -1) {
+        res.status(404).json({ error: 'Team member not found.' });
+        return;
+      }
+      const existing = users[idx];
+      const nextRole: UserRole = VALID_ROLES.includes(req.body?.role) ? req.body.role : existing.role;
+      const practiceAreas = Array.isArray(req.body?.practiceAreas)
+        ? req.body.practiceAreas.filter((p: unknown) => typeof p === 'string').slice(0, 12)
+        : existing.practiceAreas;
+      const updated: UserRecord = {
+        ...existing,
+        role: nextRole,
+        title: asTrimmedString(req.body?.title ?? existing.title, 100),
+        phone: asTrimmedString(req.body?.phone ?? existing.phone, 40),
+        hourlyRate: asPositiveNumber(req.body?.hourlyRate ?? existing.hourlyRate, existing.hourlyRate),
+        practiceAreas,
+        active: req.body?.active !== undefined ? Boolean(req.body.active) : existing.active,
+      };
+      users[idx] = updated;
+      writeJsonFile('users.json', users);
+      recordActivity(
+        req.authUser!.name,
+        req.authUser!.role,
+        'Updated staff profile',
+        'User',
+        updated.id,
+        `${updated.name} · ${updated.role}`
+      );
+      res.json(toPublicUser(updated));
+    }
+  );
+
+  // ---------------- Reports & Exports ----------------
+  router.get('/reports', (_req, res) => {
+    const summary = computeDashboardSummary();
+    const hearings = readJsonFile<HearingRecord[]>('hearings.json', []);
+    const cases = readJsonFile<CaseRecord[]>('cases.json', []);
+    const clients = readJsonFile<ClientRecord[]>('clients.json', []);
+    const invoices = readJsonFile<InvoiceRecord[]>('invoices.json', []);
+    const settings = getSettings();
+
+    res.json({
+      ...summary,
+      hearingsReport: hearings.map((h) => ({
+        ...h,
+        caseNumber: cases.find((c) => c.id === h.caseId)?.caseNumber || '—',
+        caseTitle: cases.find((c) => c.id === h.caseId)?.title || '—',
+      })),
+      invoicesReport: invoices.map((inv) => ({
+        ...inv,
+        clientName: clients.find((c) => c.id === inv.clientId)?.name || '—',
+        balance: Number(Math.max(0, inv.total - inv.amountPaid).toFixed(2)),
+      })),
+      currency: settings.currency,
+    });
+  });
+
+  router.get('/exports/:entity', (req, res) => {
+    const entity = req.params.entity;
+    const format = req.query.format === 'json' ? 'json' : 'csv';
+    const clients = readJsonFile<ClientRecord[]>('clients.json', []);
+    const cases = readJsonFile<CaseRecord[]>('cases.json', []);
+    const users = readJsonFile<UserRecord[]>('users.json', []);
+
+    let payload: unknown = [];
+    let csv = '';
+    let filename = `legalsphere_${entity}`;
+
+    if (entity === 'invoices') {
+      const invoices = readJsonFile<InvoiceRecord[]>('invoices.json', []);
+      payload = invoices;
+      csv = toCsv(
+        ['Invoice #', 'Client', 'Issue Date', 'Due Date', 'Status', 'Subtotal', 'Discount', 'Tax', 'Total', 'Paid', 'Balance'],
+        invoices.map((inv) => [
+          inv.invoiceNumber,
+          clients.find((c) => c.id === inv.clientId)?.name || inv.clientId,
+          inv.issueDate,
+          inv.dueDate,
+          inv.status,
+          inv.subtotal.toFixed(2),
+          inv.discount.toFixed(2),
+          inv.taxAmount.toFixed(2),
+          inv.total.toFixed(2),
+          inv.amountPaid.toFixed(2),
+          Math.max(0, inv.total - inv.amountPaid).toFixed(2),
+        ])
+      );
+    } else if (entity === 'cases') {
+      payload = cases;
+      csv = toCsv(
+        ['Case #', 'Title', 'Client', 'Practice Area', 'Lead Lawyer', 'Priority', 'Status', 'Opening Date', 'Venue'],
+        cases.map((c) => [
+          c.caseNumber,
+          c.title,
+          clients.find((cl) => cl.id === c.clientId)?.name || c.clientId,
+          c.practiceArea,
+          users.find((u) => u.id === c.leadLawyerId)?.name || c.leadLawyerId,
+          c.priority,
+          c.status,
+          c.openingDate,
+          c.courtVenue,
+        ])
+      );
+    } else if (entity === 'clients') {
+      payload = clients;
+      csv = toCsv(
+        ['Name', 'Type', 'Contact Person', 'Email', 'Phone', 'Preferred Contact', 'Status', 'Created'],
+        clients.map((cl) => [
+          cl.name,
+          cl.clientType,
+          cl.contactPerson,
+          cl.email,
+          cl.phone,
+          cl.preferredContact,
+          cl.status,
+          cl.createdAt,
+        ])
+      );
+    } else if (entity === 'time-entries') {
+      const entries = readJsonFile<TimeEntryRecord[]>('time_entries.json', []);
+      payload = entries;
+      csv = toCsv(
+        ['Date', 'Case #', 'Staff', 'Activity', 'Duration (hrs)', 'Billable', 'Rate', 'Amount'],
+        entries.map((e) => [
+          e.date,
+          cases.find((c) => c.id === e.caseId)?.caseNumber || e.caseId,
+          users.find((u) => u.id === e.userId)?.name || e.userId,
+          e.activity,
+          (e.durationMinutes / 60).toFixed(2),
+          e.billable ? 'Yes' : 'No',
+          e.hourlyRate.toFixed(2),
+          e.billable ? ((e.durationMinutes / 60) * e.hourlyRate).toFixed(2) : '0.00',
+        ])
+      );
+    } else if (entity === 'hearings') {
+      const hearings = readJsonFile<HearingRecord[]>('hearings.json', []);
+      payload = hearings;
+      csv = toCsv(
+        ['Date', 'Time', 'Title', 'Case #', 'Type', 'Venue', 'Courtroom', 'Judge', 'Status'],
