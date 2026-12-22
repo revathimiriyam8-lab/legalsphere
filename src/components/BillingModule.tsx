@@ -550,3 +550,95 @@ export function BillingModule({
               {filtered.map((inv) => {
                 const bal = Math.max(0, inv.total - inv.amountPaid);
                 return (
+                  <tr key={inv.id} className="hover:bg-[#FAF7F0]">
+                    <td className="px-4 py-3 font-mono text-xs text-[#5C1A24] tabular-nums whitespace-nowrap">
+                      {inv.invoiceNumber}
+                    </td>
+                    <td className="px-4 py-3">
+                      <button
+                        type="button"
+                        onClick={() => setViewInvoice(inv)}
+                        className="font-medium text-[#1F1C1B] hover:text-[#5C1A24] text-left"
+                      >
+                        {clientName(inv.clientId)}
+                      </button>
+                      <p className="text-xs text-[#6B635E]">{caseRef(inv.caseId)}</p>
+                    </td>
+                    <td className="px-4 py-3 font-mono text-xs text-[#6B635E] tabular-nums whitespace-nowrap">
+                      {formatDate(inv.dueDate)}
+                    </td>
+                    <td className="px-4 py-3 text-right font-mono text-xs text-[#1F1C1B] tabular-nums">
+                      {formatCurrency(inv.total, settings.currency)}
+                    </td>
+                    <td className="px-4 py-3 text-right font-mono text-xs text-[#2D5A3D] tabular-nums">
+                      {formatCurrency(inv.amountPaid, settings.currency)}
+                    </td>
+                    <td className="px-4 py-3 text-right font-mono text-xs font-medium text-[#421119] tabular-nums">
+                      {formatCurrency(bal, settings.currency)}
+                    </td>
+                    <td className={`px-4 py-3 text-xs font-medium ${statusTextColor(inv.status)}`}>
+                      {inv.status}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="inline-flex items-center gap-1">
+                        <button type="button" onClick={() => setViewInvoice(inv)} className={btnGhostClass}>
+                          View / Print
+                        </button>
+                        {canCreate && bal > 0.01 && inv.status !== 'Cancelled' && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPayInvoice(inv);
+                              setPayAmount(bal.toFixed(2));
+                            }}
+                            className={btnGhostClass}
+                          >
+                            Pay
+                          </button>
+                        )}
+                        {canDelete && (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDelete(inv)}
+                            className="rounded-md px-2.5 py-1.5 text-xs font-medium text-[#8B2028] hover:bg-[#FBF2F3]"
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Create Invoice Modal */}
+      <Modal
+        open={createOpen}
+        title="Create Client Invoice"
+        subtitle="Combine time entries, fixed fees, services, expenses, and discounts."
+        onClose={() => setCreateOpen(false)}
+        maxWidth="max-w-3xl"
+      >
+        <form onSubmit={handleCreate} className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelClass} htmlFor="inv-client">Client *</label>
+              <select
+                id="inv-client"
+                required
+                value={clientId}
+                onChange={(e) => setClientId(e.target.value)}
+                className={inputClass}
+              >
+                {clients.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="inv-case">Case (optional)</label>
+              <select
