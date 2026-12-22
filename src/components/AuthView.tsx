@@ -141,3 +141,74 @@ export function AuthView({ mode, onSwitchMode, onAuthenticated, onBack }: AuthVi
                 onSwitchMode('register');
               }}
               className={`flex-1 rounded-md py-2 text-sm font-medium transition-colors ${
+                mode === 'register'
+                  ? 'bg-[#FFFFFF] text-[#421119] shadow-sm'
+                  : 'text-[#6B635E] hover:text-[#1F1C1B]'
+              }`}
+            >
+              Create Account
+            </button>
+          </div>
+
+          <h2 className="font-display text-3xl font-semibold text-[#1F1C1B]">
+            {mode === 'login' ? 'Sign in to chambers' : 'Register staff account'}
+          </h2>
+          <p className="mt-1 text-sm text-[#6B635E]">
+            {mode === 'login'
+              ? 'Enter your credentials or select a seeded demonstration role below.'
+              : 'New self-registered accounts can join as Lawyer, Paralegal, or Office Staff.'}
+          </p>
+
+          {error && (
+            <div className="mt-4">
+              <NoticeBanner tone="error" message={error} onDismiss={() => setError(null)} />
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            {mode === 'register' && (
+              <div>
+                <label className={labelClass} htmlFor="auth-name">
+                  Full Name
+                </label>
+                <input
+                  id="auth-name"
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g. Morgan Holloway"
+                  className={inputClass}
+                />
+              </div>
+            )}
+
+            <div>
+              <label className={labelClass} htmlFor="auth-email">
+                Email Address
+              </label>
+              <input
+                id="auth-email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@firm.example"
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label className={labelClass} htmlFor="auth-password">
+                Password
+              </label>
+              <input
+                id="auth-password"
+                type="password"
+                required
+                minLength={mode === 'register' ? 8 : 1}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={mode === 'register' ? 'Minimum 8 characters' : 'Enter password'}
+                className={inputClass}
+              />
