@@ -1296,3 +1296,132 @@ export function seedIfNeeded(): void {
     },
   ];
 
+  const activities: ActivityRecord[] = [
+    {
+      id: 'act_1',
+      timestamp: new Date(Date.now() - 1000 * 60 * 50).toISOString(),
+      actorName: 'Evelyn Mercer',
+      actorRole: 'Lawyer',
+      action: 'Updated preparation notes',
+      entityType: 'Hearing',
+      entityId: 'hrg_1',
+      detail: 'Preliminary Status Conference · LS-2026-002',
+    },
+    {
+      id: 'act_2',
+      timestamp: new Date(Date.now() - 1000 * 60 * 180).toISOString(),
+      actorName: 'Priya Nair',
+      actorRole: 'Lawyer',
+      action: 'Logged client correspondence',
+      entityType: 'Client',
+      entityId: 'cli_4',
+      detail: 'Verbena Botanicals Inc. trademark receipt summary',
+    },
+    {
+      id: 'act_3',
+      timestamp: new Date(Date.now() - 1000 * 60 * 420).toISOString(),
+      actorName: 'Thomas Gallagher',
+      actorRole: 'Office Staff',
+      action: 'Drafted invoice',
+      entityType: 'Invoice',
+      entityId: 'inv_4',
+      detail: 'INV-2026-004 · Clara Whittaker · $1,800.00',
+    },
+    {
+      id: 'act_4',
+      timestamp: new Date(Date.now() - 1000 * 60 * 960).toISOString(),
+      actorName: 'Julian Vance',
+      actorRole: 'Lawyer',
+      action: 'Uploaded document version 2',
+      entityType: 'Document',
+      entityId: 'doc_1',
+      detail: 'Commercial Lease Renewal Rider · LS-2026-001',
+    },
+    {
+      id: 'act_5',
+      timestamp: new Date(Date.now() - 1000 * 60 * 1600).toISOString(),
+      actorName: 'Arthur Pendelton',
+      actorRole: 'Administrator',
+      action: 'Opened new matter',
+      entityType: 'Case',
+      entityId: 'cas_6',
+      detail: 'LS-2026-006 · Alder & Finch Partnership Amendment',
+    },
+  ];
+
+  const settings: FirmSettings = {
+    firmName: 'LegalSphere Chambers',
+    tagline: 'Structured Administration for Modern Legal Practices',
+    address: '280 Park Avenue, 18th Floor, New York, NY 10017',
+    phone: '(212) 555-0100',
+    email: 'administration@legalsphere.example',
+    website: 'www.legalsphere.example',
+    taxId: 'EIN 00-0000000',
+    currency: 'USD',
+    defaultTaxRate: 0,
+    defaultHourlyRate: 350,
+    caseNumberPrefix: 'LS',
+    caseNumberYear: new Date().getFullYear(),
+    caseNumberNextSeq: 9,
+    invoicePrefix: 'INV',
+    invoiceNextSeq: 7,
+    paymentTermsDays: 30,
+    practiceAreas: [
+      'Corporate Law',
+      'Commercial Litigation',
+      'Real Estate',
+      'Employment Law',
+      'Intellectual Property',
+      'Estate Planning',
+    ],
+    roleRates: {
+      Administrator: 460,
+      Lawyer: 365,
+      Paralegal: 175,
+      'Office Staff': 110,
+    },
+    disclaimer:
+      'LegalSphere is an administrative practice management platform. It does not provide legal advice, verify the legal sufficiency of uploaded documents, or replace independent counsel review.',
+  };
+
+  writeJsonFile('users.json', users);
+  writeJsonFile('clients.json', clients);
+  writeJsonFile('cases.json', cases);
+  writeJsonFile('documents.json', documents);
+  writeJsonFile('hearings.json', hearings);
+  writeJsonFile('tasks.json', tasks);
+  writeJsonFile('time_entries.json', timeEntries);
+  writeJsonFile('invoices.json', invoices);
+  writeJsonFile('activities.json', activities);
+  writeJsonFile('settings.json', settings);
+}
+
+export function getSettings(): FirmSettings {
+  return readJsonFile<FirmSettings>('settings.json', {
+    firmName: 'LegalSphere Chambers',
+    tagline: 'Legal Practice Management',
+    address: '',
+    phone: '',
+    email: '',
+    website: '',
+    taxId: '',
+    currency: 'USD',
+    defaultTaxRate: 0,
+    defaultHourlyRate: 350,
+    caseNumberPrefix: 'LS',
+    caseNumberYear: new Date().getFullYear(),
+    caseNumberNextSeq: 1,
+    invoicePrefix: 'INV',
+    invoiceNextSeq: 1,
+    paymentTermsDays: 30,
+    practiceAreas: ['Corporate Law', 'Commercial Litigation', 'Real Estate'],
+    roleRates: {
+      Administrator: 460,
+      Lawyer: 365,
+      Paralegal: 175,
+      'Office Staff': 110,
+    },
+    disclaimer:
+      'LegalSphere is an administrative practice management platform. It does not provide legal advice or verify the legal sufficiency of uploaded documents.',
+  });
+}
