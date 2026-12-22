@@ -86,3 +86,90 @@ export function CasesModule({ cases, clients, team, settings, user, onRefresh }:
   }, [cases, search, statusFilter, areaFilter, clients]);
 
   function openCreate() {
+    setEditing(null);
+    setForm({
+      title: '',
+      description: '',
+      clientId: clients[0]?.id || '',
+      practiceArea: settings.practiceAreas[0] || 'Corporate Law',
+      leadLawyerId: team.find((t) => t.role === 'Lawyer')?.id || user.id,
+      teamIds: [user.id],
+      openingDate: new Date().toISOString().slice(0, 10),
+      priority: 'Medium',
+      status: 'Open',
+      opposingParty: '',
+      opposingCounsel: '',
+      courtVenue: '',
+    });
+    setModalOpen(true);
+  }
+
+  function openEdit(c: CaseItem) {
+    setEditing(c);
+    setForm({
+      title: c.title,
+      description: c.description,
+      clientId: c.clientId,
+      practiceArea: c.practiceArea,
+      leadLawyerId: c.leadLawyerId,
+      teamIds: c.teamIds,
+      openingDate: c.openingDate,
+      priority: c.priority,
+      status: c.status,
+      opposingParty: c.opposingParty,
+      opposingCounsel: c.opposingCounsel,
+      courtVenue: c.courtVenue,
+    });
+    setModalOpen(true);
+  }
+
+  function toggleTeamMember(id: string) {
+    setForm((prev) => ({
+      ...prev,
+      teamIds: prev.teamIds.includes(id)
+        ? prev.teamIds.filter((t) => t !== id)
+        : [...prev.teamIds, id],
+    }));
+  }
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setNotice(null);
+    try {
+      if (editing) {
+        await apiRequest(`/cases/${editing.id}`, {
+          method: 'PUT',
+          body: JSON.stringify(form),
+        });
+        setNotice({ tone: 'success', message: `Updated matter ${editing.caseNumber}.` });
+      } else {
+        const created = await apiRequest<CaseItem>('/cases', {
+          method: 'POST',
+          body: JSON.stringify(form),
+        });
+        setNotice({ tone: 'success', message: `Opened matter ${created.caseNumber}.` });
+      }
+      setModalOpen(false);
+      await onRefresh();
+    } catch (err) {
+      setNotice({ tone: 'error', message: err instanceof Error ? err.message : 'Save failed.' });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleAddTimeline(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selectedCase || !tlTitle.trim()) return;
+    setNotice(null);
+    try {
+      await apiRequest(`/cases/${selectedCase.id}/timeline`, {
+        method: 'POST',
+        body: JSON.stringify({ title: tlTitle.trim(), description: tlDesc.trim(), category: tlCategory }),
+      });
+      setTlTitle('');
+      setTlDesc('');
+      await onRefresh();
+      const updated = await apiRequest<CaseItem[]>('/cases');
+      setSelectedCase(updated.find((c) => c.id === selectedCase.id) || null);
