@@ -734,3 +734,94 @@ export function BillingModule({
                   onChange={(e) => updateItem(idx, { rate: Number(e.target.value) })}
                   className={`${inputClass} col-span-2 font-mono tabular-nums`}
                 />
+                <button
+                  type="button"
+                  disabled={items.length === 1}
+                  onClick={() => setItems((prev) => prev.filter((_, i) => i !== idx))}
+                  className="col-span-1 flex justify-center text-[#8B2028] disabled:opacity-30"
+                  aria-label="Remove line item"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 border-t border-[#E8E0CC] pt-4 sm:grid-cols-3">
+            <div>
+              <label className={labelClass} htmlFor="inv-disc">Discount ({settings.currency})</label>
+              <input id="inv-disc" type="number" min="0" step="0.01" value={discount} onChange={(e) => setDiscount(e.target.value)} className={inputClass} />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="inv-tax">Tax Rate (%)</label>
+              <input id="inv-tax" type="number" min="0" max="50" step="0.1" value={taxRate} onChange={(e) => setTaxRate(e.target.value)} className={inputClass} />
+            </div>
+            <div className="rounded-md border border-[#E8E0CC] bg-[#FFFFFF] px-4 py-2 text-right">
+              <p className="text-[11px] text-[#6B635E]">Invoice Total</p>
+              <p className="font-mono text-xl font-semibold text-[#421119] tabular-nums">
+                {formatCurrency(totalsPreview.total, settings.currency)}
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <label className={labelClass} htmlFor="inv-notes">Invoice Notes</label>
+            <input id="inv-notes" value={notes} onChange={(e) => setNotes(e.target.value)} className={inputClass} />
+          </div>
+
+          <div className="flex justify-end gap-2 border-t border-[#E8E0CC] pt-4">
+            <button type="button" onClick={() => setCreateOpen(false)} className={btnSecondaryClass}>
+              Cancel
+            </button>
+            <button type="submit" disabled={saving} className={btnPrimaryClass}>
+              {saving ? 'Creating...' : 'Save Draft Invoice'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Record Payment Modal (from table) */}
+      <Modal
+        open={Boolean(payInvoice)}
+        title={`Record Payment — ${payInvoice?.invoiceNumber || ''}`}
+        onClose={() => setPayInvoice(null)}
+        maxWidth="max-w-md"
+      >
+        <form onSubmit={handleRecordPayment} className="space-y-4">
+          <div>
+            <label className={labelClass} htmlFor="pay-amt-t">Amount ({settings.currency}) *</label>
+            <input id="pay-amt-t" type="number" step="0.01" min="0.01" required value={payAmount} onChange={(e) => setPayAmount(e.target.value)} className={inputClass} />
+          </div>
+          <div>
+            <label className={labelClass} htmlFor="pay-method-t">Method</label>
+            <select id="pay-method-t" value={payMethod} onChange={(e) => setPayMethod(e.target.value as typeof payMethod)} className={inputClass}>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Check">Check</option>
+              <option value="Card">Card</option>
+              <option value="Trust Account">Trust Account</option>
+              <option value="Cash">Cash</option>
+            </select>
+          </div>
+          <div>
+            <label className={labelClass} htmlFor="pay-ref-t">Reference</label>
+            <input id="pay-ref-t" value={payRef} onChange={(e) => setPayRef(e.target.value)} className={inputClass} />
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <button type="button" onClick={() => setPayInvoice(null)} className={btnSecondaryClass}>Cancel</button>
+            <button type="submit" className={btnPrimaryClass}>Save Payment</button>
+          </div>
+        </form>
+      </Modal>
+
+      <ConfirmDialog
+        open={Boolean(confirmDelete)}
+        title="Delete invoice?"
+        message={`This permanently removes ${confirmDelete?.invoiceNumber}.`}
+        confirmLabel="Delete Invoice"
+        destructive
+        onConfirm={handleDelete}
+        onCancel={() => setConfirmDelete(null)}
+      />
+    </div>
+  );
+}
