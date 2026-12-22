@@ -364,3 +364,95 @@ export function ClientsModule({ clients, user, onRefresh }: ClientsModuleProps) 
               <input
                 id="cli-address"
                 value={form.address}
+                onChange={(e) => setForm({ ...form, address: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="cli-pref">Preferred Communication</label>
+              <select
+                id="cli-pref"
+                value={form.preferredContact}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    preferredContact: e.target.value as 'Email' | 'Phone' | 'Mail' | 'In-Person',
+                  })
+                }
+                className={inputClass}
+              >
+                <option value="Email">Email</option>
+                <option value="Phone">Phone</option>
+                <option value="Mail">Mail</option>
+                <option value="In-Person">In-Person</option>
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="cli-status">Status</label>
+              <select
+                id="cli-status"
+                value={form.status}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    status: e.target.value as 'Active' | 'Prospective' | 'Archived',
+                  })
+                }
+                className={inputClass}
+              >
+                <option value="Active">Active</option>
+                <option value="Prospective">Prospective</option>
+                <option value="Archived">Archived</option>
+              </select>
+            </div>
+            <div className="sm:col-span-2">
+              <label className={labelClass} htmlFor="cli-notes">Administrative Notes</label>
+              <textarea
+                id="cli-notes"
+                rows={3}
+                value={form.notes}
+                onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 border-t border-[#E8E0CC] pt-4">
+            <button type="button" onClick={() => setModalOpen(false)} className={btnSecondaryClass}>
+              Cancel
+            </button>
+            <button type="submit" disabled={saving} className={btnPrimaryClass}>
+              {saving ? 'Saving...' : editing ? 'Save Changes' : 'Create Client'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Client Detail & Interaction History Modal */}
+      <Modal
+        open={Boolean(selected)}
+        title={selected?.name || ''}
+        subtitle={
+          selected
+            ? `${selected.clientType} · ${selected.status} · Preferred: ${selected.preferredContact}`
+            : ''
+        }
+        onClose={() => setSelected(null)}
+        maxWidth="max-w-2xl"
+      >
+        {selected && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 gap-4 rounded-md border border-[#E8E0CC] bg-[#FFFFFF] p-4 text-xs sm:grid-cols-2">
+              <div>
+                <p className="text-[#8C827B]">Primary Contact</p>
+                <p className="mt-0.5 font-medium text-[#1F1C1B]">{selected.contactPerson}</p>
+              </div>
+              <div>
+                <p className="text-[#8C827B]">Email &amp; Phone</p>
+                <p className="mt-0.5 text-[#1F1C1B]">
+                  {selected.email || '—'} · {selected.phone || '—'}
+                </p>
+              </div>
+              <div className="sm:col-span-2">
+                <p className="text-[#8C827B]">Address</p>
+                <p className="mt-0.5 text-[#1F1C1B]">{selected.address || 'Not recorded'}</p>
+              </div>
