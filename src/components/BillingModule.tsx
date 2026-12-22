@@ -366,3 +366,95 @@ export function BillingModule({
                 <span className="font-mono tabular-nums">
                   {formatCurrency(viewInvoice.taxAmount, settings.currency)}
                 </span>
+              </div>
+            )}
+            <div className="flex justify-between border-t border-[#E8E0CC] pt-2 text-sm font-semibold text-[#1F1C1B]">
+              <span>Total</span>
+              <span className="font-mono tabular-nums">
+                {formatCurrency(viewInvoice.total, settings.currency)}
+              </span>
+            </div>
+            <div className="flex justify-between text-[#2D5A3D]">
+              <span>Paid</span>
+              <span className="font-mono tabular-nums">
+                {formatCurrency(viewInvoice.amountPaid, settings.currency)}
+              </span>
+            </div>
+            <div className="flex justify-between border-t border-[#E8E0CC] pt-2 text-sm font-semibold text-[#421119]">
+              <span>Balance Due</span>
+              <span className="font-mono tabular-nums">
+                {formatCurrency(balance, settings.currency)}
+              </span>
+            </div>
+          </div>
+
+          {viewInvoice.payments.length > 0 && (
+            <div className="mt-8 border-t border-[#E8E0CC] pt-5">
+              <p className="text-xs font-semibold text-[#3E3936]">Payment History</p>
+              <div className="mt-2 divide-y divide-[#EDE7D8] text-xs">
+                {viewInvoice.payments.map((p) => (
+                  <div key={p.id} className="flex items-center justify-between py-2">
+                    <span className="text-[#3E3936]">
+                      {formatDate(p.date)} · {p.method} {p.reference ? `(${p.reference})` : ''}
+                    </span>
+                    <span className="font-mono tabular-nums text-[#2D5A3D]">
+                      {formatCurrency(p.amount, settings.currency)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {viewInvoice.notes && (
+            <p className="mt-8 border-t border-[#EDE7D8] pt-4 text-xs text-[#6B635E]">
+              {viewInvoice.notes}
+            </p>
+          )}
+        </article>
+
+        {/* Record Payment Modal works from invoice view too */}
+        <Modal
+          open={Boolean(payInvoice)}
+          title={`Record Payment — ${payInvoice?.invoiceNumber || ''}`}
+          onClose={() => setPayInvoice(null)}
+          maxWidth="max-w-md"
+        >
+          <form onSubmit={handleRecordPayment} className="space-y-4">
+            <div>
+              <label className={labelClass} htmlFor="pay-amt">Amount ({settings.currency}) *</label>
+              <input
+                id="pay-amt"
+                type="number"
+                step="0.01"
+                min="0.01"
+                required
+                value={payAmount}
+                onChange={(e) => setPayAmount(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="pay-method">Payment Method</label>
+              <select
+                id="pay-method"
+                value={payMethod}
+                onChange={(e) => setPayMethod(e.target.value as typeof payMethod)}
+                className={inputClass}
+              >
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Check">Check</option>
+                <option value="Card">Card</option>
+                <option value="Trust Account">Trust Account</option>
+                <option value="Cash">Cash</option>
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="pay-ref">Reference / Check #</label>
+              <input
+                id="pay-ref"
+                value={payRef}
+                onChange={(e) => setPayRef(e.target.value)}
+                className={inputClass}
+              />
+            </div>
