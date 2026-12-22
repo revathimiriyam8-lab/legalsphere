@@ -181,3 +181,95 @@ export function ClientsModule({ clients, user, onRefresh }: ClientsModuleProps) 
           </>
         }
       />
+
+      {notice && (
+        <NoticeBanner tone={notice.tone} message={notice.message} onDismiss={() => setNotice(null)} />
+      )}
+
+      {/* Filter Bar */}
+      <div className="mb-5 grid grid-cols-1 gap-3 md:grid-cols-12">
+        <div className="relative md:col-span-5">
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#8C827B]" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by name, contact, or email..."
+            className={`${inputClass} pl-9`}
+          />
+        </div>
+        <div className="md:col-span-2">
+          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className={inputClass}>
+            <option value="All">All types</option>
+            <option value="Individual">Individual</option>
+            <option value="Organization">Organization</option>
+          </select>
+        </div>
+        <div className="md:col-span-2">
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={inputClass}>
+            <option value="All">All statuses</option>
+            <option value="Active">Active</option>
+            <option value="Prospective">Prospective</option>
+            <option value="Archived">Archived</option>
+          </select>
+        </div>
+        <div className="md:col-span-3">
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as 'name' | 'createdAt' | 'cases')}
+            className={inputClass}
+          >
+            <option value="name">Sort: Name (A–Z)</option>
+            <option value="createdAt">Sort: Recently Added</option>
+            <option value="cases">Sort: Most Matters</option>
+          </select>
+        </div>
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState
+          title="No matching clients"
+          description="Adjust your search filters or create a new client profile to begin tracking matters."
+          actionLabel="Add Client"
+          onAction={openCreate}
+        />
+      ) : (
+        <div className="overflow-x-auto rounded-lg border border-[#E8E0CC] bg-[#FFFFFF]">
+          <table className="w-full min-w-[780px] text-left text-sm">
+            <thead className="border-b border-[#E8E0CC] bg-[#F4EFE3]/70 text-xs font-medium text-[#5A524C]">
+              <tr>
+                <th className="px-4 py-3">Client</th>
+                <th className="px-4 py-3">Type</th>
+                <th className="px-4 py-3">Contact</th>
+                <th className="px-4 py-3">Preferred</th>
+                <th className="px-4 py-3 text-right">Matters</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EDE7D8]">
+              {filtered.map((c) => (
+                <tr key={c.id} className="hover:bg-[#FAF7F0] transition-colors">
+                  <td className="px-4 py-3">
+                    <button
+                      type="button"
+                      onClick={() => setSelected(c)}
+                      className="font-medium text-[#1F1C1B] hover:text-[#5C1A24] text-left"
+                    >
+                      {c.name}
+                    </button>
+                    <p className="text-xs text-[#6B635E]">{c.email || 'No email listed'}</p>
+                  </td>
+                  <td className="px-4 py-3 text-xs text-[#3E3936]">{c.clientType}</td>
+                  <td className="px-4 py-3 text-xs text-[#3E3936]">
+                    <div>{c.contactPerson}</div>
+                    <div className="font-mono text-[#6B635E] tabular-nums">{c.phone || '—'}</div>
+                  </td>
+                  <td className="px-4 py-3 text-xs text-[#6B635E]">{c.preferredContact}</td>
+                  <td className="px-4 py-3 text-right font-mono text-xs text-[#1F1C1B] tabular-nums">
+                    {c.caseCount ?? 0}
+                  </td>
+                  <td className={`px-4 py-3 text-xs font-medium ${statusTextColor(c.status)}`}>
+                    {c.status}
+                  </td>
+                  <td className="px-4 py-3 text-right">
