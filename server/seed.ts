@@ -517,3 +517,133 @@ export function seedIfNeeded(): void {
       clientId: 'cli_8',
       practiceArea: 'Commercial Litigation',
       leadLawyerId: 'usr_admin',
+      teamIds: ['usr_admin', 'usr_lawyer1'],
+      openingDate: isoMonthsAgo(9, 14),
+      priority: 'Medium',
+      status: 'Closed',
+      opposingParty: 'Atlantic Bunker Supply',
+      opposingCounsel: 'Dover & Partners',
+      courtVenue: 'Arbitration Panel',
+      timeline: [
+        {
+          id: 'tl_10',
+          date: isoMonthsAgo(2, 3),
+          title: 'Matter closed',
+          description: 'Settlement payment confirmed and records archived.',
+          actorName: 'Arthur Pendelton',
+          category: 'Status',
+        },
+      ],
+      createdAt: isoMonthsAgo(9, 14),
+    },
+  ];
+
+  // Create real sample document files inside uploads/
+  const sampleDocs: Array<{
+    stored: string;
+    original: string;
+    content: string;
+    doc: Omit<DocumentRecord, 'versions' | 'currentVersion'>;
+  }> = [
+    {
+      stored: 'seed_lease_rider_v2.txt',
+      original: 'Northbridge_Lease_Rider_v2.txt',
+      content: 'LEGALSPHERE ADMINISTRATIVE RECORD\nDocument: Commercial Lease Renewal Rider (Draft v2)\nMatter: LS-2026-001\nSummary: Operating expense cap schedule and renewal notice periods prepared for internal review.\nNotice: Administrative working copy only.',
+      doc: {
+        id: 'doc_1',
+        title: 'Commercial Lease Renewal Rider',
+        category: 'Contracts',
+        documentDate: isoOffsetDays(-12),
+        caseId: 'cas_1',
+        description: 'Draft renewal rider reflecting tenant improvement allowances and cap language.',
+        createdAt: isoOffsetDays(-25),
+        updatedAt: isoOffsetDays(-12),
+      },
+    },
+    {
+      stored: 'seed_shipping_manifest.txt',
+      original: 'Redwood_Bill_of_Lading_Summary.txt',
+      content: 'LEGALSPHERE ADMINISTRATIVE RECORD\nDocument: Shipping Manifest & Bill of Lading Exhibit\nMatter: LS-2026-002\nContainer Ref: EPC-44819\nSummary: Index of customs timestamps, port arrival logs, and inspection photographs.',
+      doc: {
+        id: 'doc_2',
+        title: 'Bill of Lading Exhibit Index',
+        category: 'Evidence',
+        documentDate: isoOffsetDays(-20),
+        caseId: 'cas_2',
+        description: 'Chronological index of shipping records supporting delay claim.',
+        createdAt: isoOffsetDays(-20),
+        updatedAt: isoOffsetDays(-20),
+      },
+    },
+    {
+      stored: 'seed_pretrial_outline.txt',
+      original: 'Redwood_Conference_Outline.txt',
+      content: 'LEGALSPHERE ADMINISTRATIVE RECORD\nDocument: Status Conference Preparation Outline\nMatter: LS-2026-002\nKey Agenda: Discovery schedule dates, deposition sequence, and briefing calendar.',
+      doc: {
+        id: 'doc_3',
+        title: 'Status Conference Outline',
+        category: 'Pleadings',
+        documentDate: isoOffsetDays(-5),
+        caseId: 'cas_2',
+        description: 'Procedural checklist prepared for upcoming Supreme Court conference.',
+        createdAt: isoOffsetDays(-5),
+        updatedAt: isoOffsetDays(-5),
+      },
+    },
+    {
+      stored: 'seed_trust_memo.txt',
+      original: 'Whittaker_Beneficiary_Schedule.txt',
+      content: 'LEGALSPHERE ADMINISTRATIVE RECORD\nDocument: Beneficiary Schedule Correspondence\nMatter: LS-2026-003\nSummary: Record copy of draft schedule mailed to client for administrative confirmation.',
+      doc: {
+        id: 'doc_4',
+        title: 'Beneficiary Schedule Draft Memo',
+        category: 'Correspondence',
+        documentDate: isoOffsetDays(-8),
+        caseId: 'cas_3',
+        description: 'Cover letter and summary schedule sent for client review.',
+        createdAt: isoOffsetDays(-8),
+        updatedAt: isoOffsetDays(-8),
+      },
+    },
+    {
+      stored: 'seed_ttab_disclosure.txt',
+      original: 'Verbena_Initial_Disclosures.txt',
+      content: 'LEGALSPHERE ADMINISTRATIVE RECORD\nDocument: Initial Disclosures Record\nMatter: LS-2026-004\nSummary: Packaging archive dates and trademark registration receipt log.',
+      doc: {
+        id: 'doc_5',
+        title: 'Initial Disclosures Filing Copy',
+        category: 'Pleadings',
+        documentDate: isoOffsetDays(-16),
+        caseId: 'cas_4',
+        description: 'Served initial disclosures packet with exhibit table.',
+        createdAt: isoOffsetDays(-16),
+        updatedAt: isoOffsetDays(-16),
+      },
+    },
+    {
+      stored: 'seed_severance_notes.txt',
+      original: 'Kowalski_Severance_Checklist.txt',
+      content: 'LEGALSPHERE ADMINISTRATIVE RECORD\nDocument: Severance Term Sheet Checklist\nMatter: LS-2026-005\nItems: Notice period, accrued leave payout, equity vesting date, and mutual release phrasing.',
+      doc: {
+        id: 'doc_6',
+        title: 'Severance Term Sheet Checklist',
+        category: 'Contracts',
+        documentDate: isoOffsetDays(-11),
+        caseId: 'cas_5',
+        description: 'Working notes comparing employer draft against requested terms.',
+        createdAt: isoOffsetDays(-11),
+        updatedAt: isoOffsetDays(-11),
+      },
+    },
+    {
+      stored: 'seed_partnership_minutes.txt',
+      original: 'AlderFinch_Intake_Minutes.txt',
+      content: 'LEGALSPHERE ADMINISTRATIVE RECORD\nDocument: Partner Admission Intake Minutes\nMatter: LS-2026-006\nSummary: Administrative notes capturing agreed capital contribution timeline.',
+      doc: {
+        id: 'doc_7',
+        title: 'Partner Admission Intake Minutes',
+        category: 'Other',
+        documentDate: isoOffsetDays(-10),
+        caseId: 'cas_6',
+        description: 'Summary of organizational requirements discussed at intake.',
+        createdAt: isoOffsetDays(-10),
