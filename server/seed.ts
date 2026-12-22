@@ -647,3 +647,133 @@ export function seedIfNeeded(): void {
         caseId: 'cas_6',
         description: 'Summary of organizational requirements discussed at intake.',
         createdAt: isoOffsetDays(-10),
+        updatedAt: isoOffsetDays(-10),
+      },
+    },
+  ];
+
+  // Add an older version file for doc_1 to demonstrate versioning immediately
+  const v1Stored = 'seed_lease_rider_v1.txt';
+  fs.writeFileSync(
+    resolveSafeUploadPath(v1Stored),
+    'LEGALSPHERE ADMINISTRATIVE RECORD\nDocument: Commercial Lease Renewal Rider (Initial Draft v1)\nMatter: LS-2026-001\nSummary: Original landlord proposal received prior to markup.',
+    'utf-8'
+  );
+
+  const documents: DocumentRecord[] = sampleDocs.map((item, idx) => {
+    const target = resolveSafeUploadPath(item.stored);
+    fs.writeFileSync(target, item.content, 'utf-8');
+    const stat = fs.statSync(target);
+    if (idx === 0) {
+      const v1Stat = fs.statSync(resolveSafeUploadPath(v1Stored));
+      return {
+        ...item.doc,
+        currentVersion: 2,
+        versions: [
+          {
+            version: 1,
+            storedFileName: v1Stored,
+            originalFileName: 'Northbridge_Lease_Rider_v1.txt',
+            mimeType: 'text/plain',
+            sizeBytes: v1Stat.size,
+            uploadedBy: 'Nadia Alvarez',
+            uploadedAt: isoOffsetDays(-25),
+            notes: 'Initial landlord draft uploaded for file record.',
+          },
+          {
+            version: 2,
+            storedFileName: item.stored,
+            originalFileName: item.original,
+            mimeType: 'text/plain',
+            sizeBytes: stat.size,
+            uploadedBy: 'Julian Vance',
+            uploadedAt: isoOffsetDays(-12),
+            notes: 'Updated markup incorporating operating expense cap.',
+          },
+        ],
+      };
+    }
+    return {
+      ...item.doc,
+      currentVersion: 1,
+      versions: [
+        {
+          version: 1,
+          storedFileName: item.stored,
+          originalFileName: item.original,
+          mimeType: 'text/plain',
+          sizeBytes: stat.size,
+          uploadedBy: 'Nadia Alvarez',
+          uploadedAt: item.doc.documentDate,
+          notes: 'Initial record upload.',
+        },
+      ],
+    };
+  });
+
+  const hearings: HearingRecord[] = [
+    {
+      id: 'hrg_1',
+      caseId: 'cas_2',
+      title: 'Preliminary Status Conference',
+      hearingType: 'Status Conference',
+      courtVenue: 'New York County Supreme Court',
+      courtroom: 'Part 42, Room 518',
+      judge: 'Hon. M. Calderon',
+      date: isoOffsetDays(3),
+      time: '09:30',
+      preparationNotes: 'Bring tabbed bill of lading exhibit binder and proposed discovery schedule stipulation.',
+      status: 'Scheduled',
+      createdBy: 'Evelyn Mercer',
+      createdAt: isoOffsetDays(-10),
+    },
+    {
+      id: 'hrg_2',
+      caseId: 'cas_4',
+      title: 'TTAB Scheduling Conference',
+      hearingType: 'Teleconference',
+      courtVenue: 'Trademark Trial & Appeal Board',
+      courtroom: 'Virtual Hearing Room B',
+      judge: 'Interlocutory Attorney R. Hayes',
+      date: isoOffsetDays(6),
+      time: '14:00',
+      preparationNotes: 'Confirm witness list and settlement discussion timeline ahead of call.',
+      status: 'Scheduled',
+      createdBy: 'Priya Nair',
+      createdAt: isoOffsetDays(-8),
+    },
+    {
+      id: 'hrg_3',
+      caseId: 'cas_5',
+      title: 'Private Mediation Session',
+      hearingType: 'Mediation',
+      courtVenue: 'Manhattan Mediation Chambers',
+      courtroom: 'Suite 604',
+      judge: 'Mediator L. Bernstein',
+      date: isoOffsetDays(11),
+      time: '10:30',
+      preparationNotes: 'Prepare confidential position sheet and revised equity schedule summary.',
+      status: 'Scheduled',
+      createdBy: 'Evelyn Mercer',
+      createdAt: isoOffsetDays(-4),
+    },
+    {
+      id: 'hrg_4',
+      caseId: 'cas_1',
+      title: 'Landlord Counsel Negotiation Call',
+      hearingType: 'Settlement Meeting',
+      courtVenue: 'Conference Room A / Dial-in',
+      courtroom: '415 Madison Ave',
+      judge: 'Not Applicable',
+      date: isoOffsetDays(15),
+      time: '11:00',
+      preparationNotes: 'Review redlined tenant improvement allowance addendum with client CFO.',
+      status: 'Scheduled',
+      createdBy: 'Julian Vance',
+      createdAt: isoOffsetDays(-6),
+    },
+    {
+      id: 'hrg_5',
+      caseId: 'cas_2',
+      title: 'Motion Briefing Return Date',
+      hearingType: 'Motion Hearing',
