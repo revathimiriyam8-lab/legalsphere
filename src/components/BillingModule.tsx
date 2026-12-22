@@ -90,3 +90,95 @@ export function BillingModule({
       timeEntries.filter(
         (te) => te.billable && !te.invoicedId && (!caseId || te.caseId === caseId)
       ),
+    [timeEntries, caseId]
+  );
+
+  const totalsPreview = useMemo(() => {
+    const subtotal = items.reduce((s, i) => s + Number(i.quantity || 0) * Number(i.rate || 0), 0);
+    const disc = Math.min(Math.max(0, Number(discount || 0)), subtotal);
+    const base = Math.max(0, subtotal - disc);
+    const tax = (base * Math.max(0, Number(taxRate || 0))) / 100;
+    return { subtotal, disc, tax, total: base + tax };
+  }, [items, discount, taxRate]);
+
+  function openCreate() {
+    setClientId(clients[0]?.id || '');
+    setCaseId('');
+    setItems([
+      {
+        description: 'Legal administrative services',
+        kind: 'Service',
+        quantity: 1,
+        rate: settings.defaultHourlyRate,
+        amount: settings.defaultHourlyRate,
+      },
+    ]);
+    setDiscount('0');
+    setTaxRate(String(settings.defaultTaxRate || 0));
+    setCreateOpen(true);
+  }
+
+  function addTimeEntryLine(te: TimeEntry) {
+    if (items.some((i) => i.timeEntryId === te.id)) return;
+    const hrs = Number((te.durationMinutes / 60).toFixed(2));
+    setItems((prev) => [
+      ...prev,
+      {
+        description: `${te.activity} (${formatDate(te.date)})`,
+        kind: 'Time',
+        quantity: hrs,
+        rate: te.hourlyRate,
+        amount: Number((hrs * te.hourlyRate).toFixed(2)),
+        timeEntryId: te.id,
+      },
+    ]);
+  }
+
+  function updateItem(idx: number, patch: Partial<InvoiceLineItem>) {
+    setItems((prev) =>
+      prev.map((item, i) => {
+        if (i !== idx) return item;
+        const next = { ...item, ...patch };
+        next.amount = Number((Number(next.quantity || 0) * Number(next.rate || 0)).toFixed(2));
+        return next;
+      })
+    );
+  }
+
+  async function handleCreate(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setNotice(null);
+    try {
+      const created = await apiRequest<Invoice>('/invoices', {
+        method: 'POST',
+        body: JSON.stringify({
+          clientId,
+          caseId: caseId || undefined,
+          issueDate,
+          dueDate,
+          lineItems: items,
+          discount: Number(discount || 0),
+          taxRate: Number(taxRate || 0),
+          notes,
+          status: 'Draft',
+        }),
+      });
+      setCreateOpen(false);
+      await onRefresh();
+      setNotice({ tone: 'success', message: `Created invoice ${created.invoiceNumber}.` });
+    } catch (err) {
+      setNotice({ tone: 'error', message: err instanceof Error ? err.message : 'Could not create invoice.' });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleStatusChange(inv: Invoice, status: InvoiceStatus) {
+    try {
+      const updated = await apiRequest<Invoice>(`/invoices/${inv.id}/status`, {
+        method: 'PUT',
+        body: JSON.stringify({ status }),
+      });
+      if (viewInvoice?.id === inv.id) setViewInvoice(updated);
+      await onRefresh();
