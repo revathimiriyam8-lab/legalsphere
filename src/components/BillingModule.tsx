@@ -274,3 +274,95 @@ export function BillingModule({
           </div>
         </div>
 
+        <article className="print-surface mx-auto max-w-3xl rounded-lg border border-[#D8CEB5] bg-[#FFFFFF] p-8 sm:p-10">
+          <div className="flex flex-col justify-between gap-6 border-b border-[#E8E0CC] pb-6 sm:flex-row">
+            <div>
+              <h1 className="font-display text-3xl font-semibold text-[#421119]">
+                {settings.firmName}
+              </h1>
+              <p className="mt-1 text-xs text-[#6B635E]">{settings.address}</p>
+              <p className="text-xs text-[#6B635E]">
+                {settings.phone} · {settings.email}
+              </p>
+            </div>
+            <div className="sm:text-right">
+              <p className="font-display text-2xl font-semibold text-[#1F1C1B]">Statement of Account</p>
+              <p className="mt-1 font-mono text-sm text-[#5C1A24] tabular-nums">
+                {viewInvoice.invoiceNumber}
+              </p>
+              <p className={`mt-1 text-xs font-medium ${statusTextColor(viewInvoice.status)}`}>
+                {viewInvoice.status}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-4 text-xs sm:grid-cols-3">
+            <div>
+              <p className="text-[#8C827B]">Bill To</p>
+              <p className="mt-1 font-semibold text-[#1F1C1B]">{cl?.name || 'Client'}</p>
+              <p className="text-[#3E3936]">{cl?.address || ''}</p>
+              <p className="text-[#6B635E]">{cl?.email || ''}</p>
+            </div>
+            <div>
+              <p className="text-[#8C827B]">Reference Matter</p>
+              <p className="mt-1 font-mono text-[#1F1C1B]">{caseRef(viewInvoice.caseId)}</p>
+            </div>
+            <div className="sm:text-right">
+              <p className="text-[#8C827B]">Issued / Due</p>
+              <p className="mt-1 font-mono text-[#1F1C1B] tabular-nums">
+                {formatDate(viewInvoice.issueDate)}
+              </p>
+              <p className="font-mono text-[#6B635E] tabular-nums">
+                Due {formatDate(viewInvoice.dueDate)}
+              </p>
+            </div>
+          </div>
+
+          <table className="mt-8 w-full text-left text-xs">
+            <thead className="border-y border-[#E8E0CC] bg-[#F4EFE3]/60 text-[#5A524C]">
+              <tr>
+                <th className="py-2.5 px-3">Description</th>
+                <th className="py-2.5 px-3">Type</th>
+                <th className="py-2.5 px-3 text-right">Qty / Hrs</th>
+                <th className="py-2.5 px-3 text-right">Rate</th>
+                <th className="py-2.5 px-3 text-right">Amount</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EDE7D8]">
+              {viewInvoice.lineItems.map((li, i) => (
+                <tr key={li.id || i}>
+                  <td className="py-3 px-3 text-[#1F1C1B]">{li.description}</td>
+                  <td className="py-3 px-3 text-[#6B635E]">{li.kind}</td>
+                  <td className="py-3 px-3 text-right font-mono tabular-nums">{li.quantity}</td>
+                  <td className="py-3 px-3 text-right font-mono tabular-nums">
+                    {formatCurrency(li.rate, settings.currency)}
+                  </td>
+                  <td className="py-3 px-3 text-right font-mono tabular-nums text-[#1F1C1B]">
+                    {formatCurrency(li.amount, settings.currency)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <div className="mt-6 ml-auto max-w-xs space-y-1.5 text-xs">
+            <div className="flex justify-between text-[#3E3936]">
+              <span>Subtotal</span>
+              <span className="font-mono tabular-nums">
+                {formatCurrency(viewInvoice.subtotal, settings.currency)}
+              </span>
+            </div>
+            {viewInvoice.discount > 0 && (
+              <div className="flex justify-between text-[#3E3936]">
+                <span>Discount</span>
+                <span className="font-mono tabular-nums">
+                  −{formatCurrency(viewInvoice.discount, settings.currency)}
+                </span>
+              </div>
+            )}
+            {viewInvoice.taxAmount > 0 && (
+              <div className="flex justify-between text-[#3E3936]">
+                <span>Tax ({viewInvoice.taxRate}%)</span>
+                <span className="font-mono tabular-nums">
+                  {formatCurrency(viewInvoice.taxAmount, settings.currency)}
+                </span>
