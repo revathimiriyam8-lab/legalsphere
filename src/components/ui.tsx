@@ -61,3 +61,65 @@ export function statusTextColor(status: string): string {
       return 'text-[#5A524C]';
   }
 }
+
+export const inputClass =
+  'w-full rounded-md border border-[#D8CEB5] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1F1C1B] placeholder:text-[#8C827B] focus:border-[#5C1A24] focus:outline-none transition-colors';
+
+export const labelClass = 'block text-xs font-medium text-[#3E3936] mb-1';
+
+export const btnPrimaryClass =
+  'inline-flex items-center justify-center gap-2 rounded-md bg-[#5C1A24] px-4 py-2 text-sm font-medium text-[#FBF8F1] hover:bg-[#421119] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50';
+
+export const btnSecondaryClass =
+  'inline-flex items-center justify-center gap-2 rounded-md border border-[#D8CEB5] bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#1F1C1B] hover:bg-[#F4EFE3] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50';
+
+export const btnGhostClass =
+  'inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-[#5C1A24] hover:bg-[#F4E9EB] transition-colors whitespace-nowrap shrink-0';
+
+export const btnDangerClass =
+  'inline-flex items-center justify-center gap-2 rounded-md bg-[#8B2028] px-4 py-2 text-sm font-medium text-[#FBF8F1] hover:bg-[#6B161D] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50';
+
+export function Modal({
+  open,
+  title,
+  subtitle,
+  onClose,
+  children,
+  maxWidth = 'max-w-xl',
+}: {
+  open: boolean;
+  title: string;
+  subtitle?: string;
+  onClose: () => void;
+  children: React.ReactNode;
+  maxWidth?: string;
+}) {
+  if (!open) return null;
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#171413]/55 p-4 overflow-y-auto no-print"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+    >
+      <div
+        className={`relative w-full ${maxWidth} rounded-lg border border-[#D8CEB5] bg-[#FBF8F1] shadow-xl my-auto`}
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-[#E8E0CC] px-6 py-4">
+          <div>
+            <h2 className="font-display text-2xl font-semibold text-[#1F1C1B] leading-tight">
+              {title}
+            </h2>
+            {subtitle && (
+              <p className="mt-0.5 text-xs text-[#6B635E]">{subtitle}</p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-md p-1.5 text-[#6B635E] hover:bg-[#E8E0CC] hover:text-[#1F1C1B] transition-colors"
+            aria-label="Close dialog"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
