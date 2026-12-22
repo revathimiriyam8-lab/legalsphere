@@ -90,3 +90,94 @@ export function ClientsModule({ clients, user, onRefresh }: ClientsModuleProps) 
       email: c.email,
       phone: c.phone,
       address: c.address,
+      preferredContact: c.preferredContact,
+      status: c.status,
+      notes: c.notes,
+    });
+    setModalOpen(true);
+  }
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setNotice(null);
+    try {
+      if (editing) {
+        await apiRequest(`/clients/${editing.id}`, {
+          method: 'PUT',
+          body: JSON.stringify(form),
+        });
+        setNotice({ tone: 'success', message: `Updated profile for ${form.name}.` });
+      } else {
+        await apiRequest('/clients', {
+          method: 'POST',
+          body: JSON.stringify(form),
+        });
+        setNotice({ tone: 'success', message: `Created client profile for ${form.name}.` });
+      }
+      setModalOpen(false);
+      await onRefresh();
+    } catch (err) {
+      setNotice({ tone: 'error', message: err instanceof Error ? err.message : 'Save failed.' });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleAddInteraction(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selected || !intSummary.trim()) return;
+    setNotice(null);
+    try {
+      await apiRequest(`/clients/${selected.id}/interactions`, {
+        method: 'POST',
+        body: JSON.stringify({ type: intType, summary: intSummary.trim() }),
+      });
+      setIntSummary('');
+      await onRefresh();
+      const updatedList = await apiRequest<Client[]>('/clients');
+      const fresh = updatedList.find((c) => c.id === selected.id) || null;
+      setSelected(fresh);
+      setNotice({ tone: 'success', message: 'Interaction logged to client history.' });
+    } catch (err) {
+      setNotice({ tone: 'error', message: err instanceof Error ? err.message : 'Could not log interaction.' });
+    }
+  }
+
+  async function handleDelete() {
+    if (!confirmDelete) return;
+    setNotice(null);
+    try {
+      await apiRequest(`/clients/${confirmDelete.id}`, { method: 'DELETE' });
+      setNotice({ tone: 'success', message: `Removed client ${confirmDelete.name}.` });
+      if (selected?.id === confirmDelete.id) setSelected(null);
+      setConfirmDelete(null);
+      await onRefresh();
+    } catch (err) {
+      setNotice({ tone: 'error', message: err instanceof Error ? err.message : 'Delete failed.' });
+      setConfirmDelete(null);
+    }
+  }
+
+  return (
+    <div>
+      <SectionHeader
+        title="Client Management"
+        subtitle={`${clients.length} total individual and organization client profiles`}
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => downloadAuthenticatedFile('/exports/clients?format=csv', 'clients.csv')}
+              className={btnSecondaryClass}
+            >
+              <Download className="h-4 w-4" />
+              Export CSV
+            </button>
+            <button type="button" onClick={openCreate} className={btnPrimaryClass}>
+              <Plus className="h-4 w-4" />
+              New Client
+            </button>
+          </>
+        }
+      />
