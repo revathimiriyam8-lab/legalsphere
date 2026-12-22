@@ -223,3 +223,77 @@ export function DashboardModule({ data, user, onNavigate }: DashboardModuleProps
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="rounded-lg border border-[#E8E0CC] bg-[#FFFFFF] p-6 lg:col-span-6">
           <div className="mb-4 flex items-center justify-between">
+            <h2 className="font-display text-2xl font-semibold text-[#1F1C1B]">
+              Upcoming Hearings
+            </h2>
+            <button
+              type="button"
+              onClick={() => onNavigate('hearings')}
+              className="text-xs font-medium text-[#5C1A24] hover:underline"
+            >
+              Open calendar
+            </button>
+          </div>
+          {upcomingHearings.length === 0 ? (
+            <p className="py-6 text-sm text-[#6B635E]">No upcoming hearings scheduled.</p>
+          ) : (
+            <div className="divide-y divide-[#EDE7D8]">
+              {upcomingHearings.map((h) => (
+                <div key={h.id} className="flex items-start justify-between gap-4 py-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-[#1F1C1B] truncate">{h.title}</p>
+                    <p className="mt-0.5 text-xs text-[#6B635E] truncate">
+                      {caseName(h.caseId)} · {h.courtVenue || 'Venue TBD'}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="font-mono text-xs font-medium text-[#421119] tabular-nums">
+                      {formatDate(h.date)}
+                    </p>
+                    <p className="font-mono text-[11px] text-[#6B635E] tabular-nums">
+                      {h.time} · <span className={statusTextColor(h.status)}>{h.status}</span>
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="rounded-lg border border-[#E8E0CC] bg-[#FFFFFF] p-6 lg:col-span-6">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="font-display text-2xl font-semibold text-[#1F1C1B]">
+              Recent Office Activity
+            </h2>
+            <span className="font-mono text-xs text-[#8C827B] tabular-nums">
+              {metrics.billableHours} billable hrs logged
+            </span>
+          </div>
+          {recentActivities.length === 0 ? (
+            <p className="py-6 text-sm text-[#6B635E]">No recent activity recorded yet.</p>
+          ) : (
+            <div className="divide-y divide-[#EDE7D8]">
+              {recentActivities.slice(0, 6).map((a) => (
+                <div key={a.id} className="flex items-start justify-between gap-4 py-3">
+                  <div className="min-w-0">
+                    <p className="text-sm text-[#1F1C1B]">
+                      <span className="font-medium">{a.actorName}</span>{' '}
+                      <span className="text-[#3E3936]">{a.action.toLowerCase()}</span>
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#6B635E] truncate">{a.detail}</p>
+                  </div>
+                  <span className="shrink-0 font-mono text-[11px] text-[#8C827B] tabular-nums">
+                    {formatRelativeTime(a.timestamp)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Subtle Administrative Disclaimer */}
+      <p className="mt-6 text-xs text-[#8C827B]">{data.disclaimer}</p>
+    </div>
+  );
+}
