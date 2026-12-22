@@ -522,3 +522,90 @@ export function CasesModule({ cases, clients, team, settings, user, onRefresh }:
               </div>
               <div>
                 <p className="text-[#8C827B]">Court / Venue</p>
+                <p className="mt-0.5 font-medium text-[#1F1C1B]">{selectedCase.courtVenue || '—'}</p>
+              </div>
+              <div>
+                <p className="text-[#8C827B]">Opposing Party</p>
+                <p className="mt-0.5 text-[#1F1C1B]">{selectedCase.opposingParty}</p>
+              </div>
+              <div>
+                <p className="text-[#8C827B]">Opposing Counsel</p>
+                <p className="mt-0.5 text-[#1F1C1B]">{selectedCase.opposingCounsel}</p>
+              </div>
+              <div className="sm:col-span-2 border-t border-[#EDE7D8] pt-3">
+                <p className="text-[#8C827B]">Description</p>
+                <p className="mt-0.5 text-[#3E3936] leading-relaxed">{selectedCase.description || 'No description added.'}</p>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="font-display text-xl font-semibold text-[#1F1C1B]">
+                Activity Timeline
+              </h3>
+              <form onSubmit={handleAddTimeline} className="mt-2 space-y-2">
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <select
+                    value={tlCategory}
+                    onChange={(e) => setTlCategory(e.target.value as typeof tlCategory)}
+                    className={`${inputClass} sm:w-32`}
+                  >
+                    <option value="Note">Note</option>
+                    <option value="Status">Status</option>
+                    <option value="Document">Document</option>
+                    <option value="Hearing">Hearing</option>
+                    <option value="Task">Task</option>
+                    <option value="Billing">Billing</option>
+                  </select>
+                  <input
+                    value={tlTitle}
+                    onChange={(e) => setTlTitle(e.target.value)}
+                    placeholder="Event title..."
+                    className={`${inputClass} flex-1`}
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    value={tlDesc}
+                    onChange={(e) => setTlDesc(e.target.value)}
+                    placeholder="Optional details..."
+                    className={`${inputClass} flex-1`}
+                  />
+                  <button type="submit" className={btnPrimaryClass}>
+                    Add Entry
+                  </button>
+                </div>
+              </form>
+
+              <div className="mt-4 divide-y divide-[#EDE7D8] rounded-md border border-[#E8E0CC] bg-[#FFFFFF]">
+                {selectedCase.timeline.map((ev) => (
+                  <div key={ev.id} className="px-4 py-3 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium text-[#1F1C1B]">{ev.title}</span>
+                      <span className="font-mono text-[#8C827B] tabular-nums">
+                        {formatDate(ev.date)}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[#3E3936]">{ev.description}</p>
+                    <p className="mt-1 text-[11px] text-[#8C827B]">
+                      {ev.category} · Logged by {ev.actorName}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      <ConfirmDialog
+        open={Boolean(confirmDelete)}
+        title="Delete case file?"
+        message={`This permanently removes ${confirmDelete?.caseNumber} (${confirmDelete?.title}) from the registry.`}
+        confirmLabel="Delete Case"
+        destructive
+        onConfirm={handleDelete}
+        onCancel={() => setConfirmDelete(null)}
+      />
+    </div>
+  );
+}
