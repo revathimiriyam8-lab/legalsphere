@@ -123,3 +123,66 @@ export function Modal({
             <X className="h-4 w-4" />
           </button>
         </div>
+        <div className="max-h-[75vh] overflow-y-auto px-6 py-5">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+export function ConfirmDialog({
+  open,
+  title,
+  message,
+  confirmLabel = 'Confirm',
+  destructive = false,
+  onConfirm,
+  onCancel,
+}: {
+  open: boolean;
+  title: string;
+  message: string;
+  confirmLabel?: string;
+  destructive?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  if (!open) return null;
+  return (
+    <Modal open={open} title={title} onClose={onCancel} maxWidth="max-w-md">
+      <p className="text-sm leading-relaxed text-[#3E3936]">{message}</p>
+      <div className="mt-6 flex items-center justify-end gap-3">
+        <button type="button" onClick={onCancel} className={btnSecondaryClass}>
+          Cancel
+        </button>
+        <button
+          type="button"
+          onClick={onConfirm}
+          className={destructive ? btnDangerClass : btnPrimaryClass}
+        >
+          {confirmLabel}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+export function EmptyState({
+  title,
+  description,
+  actionLabel,
+  onAction,
+}: {
+  title: string;
+  description: string;
+  actionLabel?: string;
+  onAction?: () => void;
+}) {
+  return (
+    <div className="rounded-lg border border-dashed border-[#D8CEB5] bg-[#FFFFFF]/60 px-6 py-12 text-center">
+      <h3 className="font-display text-xl font-semibold text-[#1F1C1B]">{title}</h3>
+      <p className="mx-auto mt-1.5 max-w-md text-sm text-[#6B635E]">{description}</p>
+      {actionLabel && onAction && (
+        <div className="mt-5">
+          <button type="button" onClick={onAction} className={btnPrimaryClass}>
+            {actionLabel}
+          </button>
