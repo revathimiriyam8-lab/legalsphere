@@ -260,3 +260,91 @@ export function CasesModule({ cases, clients, team, settings, user, onRefresh }:
         <EmptyState
           title="No matters found"
           description="Try broadening your filters or open a new case file to start tracking activity."
+          actionLabel={canModify ? 'Open New Matter' : undefined}
+          onAction={canModify ? openCreate : undefined}
+        />
+      ) : (
+        <div className="overflow-x-auto rounded-lg border border-[#E8E0CC] bg-[#FFFFFF]">
+          <table className="w-full min-w-[840px] text-left text-sm">
+            <thead className="border-b border-[#E8E0CC] bg-[#F4EFE3]/70 text-xs font-medium text-[#5A524C]">
+              <tr>
+                <th className="px-4 py-3">Ref #</th>
+                <th className="px-4 py-3">Matter &amp; Client</th>
+                <th className="px-4 py-3">Practice Area</th>
+                <th className="px-4 py-3">Lead Lawyer</th>
+                <th className="px-4 py-3">Priority</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EDE7D8]">
+              {filtered.map((c) => (
+                <tr key={c.id} className="hover:bg-[#FAF7F0] transition-colors">
+                  <td className="px-4 py-3 font-mono text-xs text-[#5C1A24] tabular-nums whitespace-nowrap">
+                    {c.caseNumber}
+                  </td>
+                  <td className="px-4 py-3">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCase(c)}
+                      className="font-medium text-[#1F1C1B] hover:text-[#5C1A24] text-left"
+                    >
+                      {c.title}
+                    </button>
+                    <p className="text-xs text-[#6B635E]">
+                      {clientName(c.clientId)} · Opened {formatDate(c.openingDate)}
+                    </p>
+                  </td>
+                  <td className="px-4 py-3 text-xs text-[#3E3936]">{c.practiceArea}</td>
+                  <td className="px-4 py-3 text-xs text-[#3E3936]">{memberName(c.leadLawyerId)}</td>
+                  <td className={`px-4 py-3 text-xs font-medium ${statusTextColor(c.priority)}`}>
+                    {c.priority}
+                  </td>
+                  <td className={`px-4 py-3 text-xs font-medium ${statusTextColor(c.status)}`}>
+                    {c.status}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <div className="inline-flex items-center gap-1">
+                      <button type="button" onClick={() => setSelectedCase(c)} className={btnGhostClass}>
+                        Timeline
+                      </button>
+                      {canModify && (
+                        <button type="button" onClick={() => openEdit(c)} className={btnGhostClass}>
+                          Edit
+                        </button>
+                      )}
+                      {canDelete && (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDelete(c)}
+                          className="rounded-md px-2.5 py-1.5 text-xs font-medium text-[#8B2028] hover:bg-[#FBF2F3]"
+                        >
+                          Delete
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Case Form Modal */}
+      <Modal
+        open={modalOpen}
+        title={editing ? `Edit Matter ${editing.caseNumber}` : 'Open New Case / Matter'}
+        subtitle="Reference numbers are automatically issued using firm numbering settings."
+        onClose={() => setModalOpen(false)}
+        maxWidth="max-w-2xl"
+      >
+        <form onSubmit={handleSave} className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <label className={labelClass} htmlFor="cas-title">Case Title *</label>
+              <input
+                id="cas-title"
+                required
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
