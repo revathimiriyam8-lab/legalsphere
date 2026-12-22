@@ -348,3 +348,90 @@ export function CasesModule({ cases, clients, team, settings, user, onRefresh }:
                 required
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="cas-client">Client *</label>
+              <select
+                id="cas-client"
+                required
+                value={form.clientId}
+                onChange={(e) => setForm({ ...form, clientId: e.target.value })}
+                className={inputClass}
+              >
+                <option value="">Select client...</option>
+                {clients.map((cl) => (
+                  <option key={cl.id} value={cl.id}>
+                    {cl.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="cas-area">Practice Area</label>
+              <select
+                id="cas-area"
+                value={form.practiceArea}
+                onChange={(e) => setForm({ ...form, practiceArea: e.target.value })}
+                className={inputClass}
+              >
+                {settings.practiceAreas.map((a) => (
+                  <option key={a} value={a}>{a}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="cas-lead">Lead Lawyer</label>
+              <select
+                id="cas-lead"
+                value={form.leadLawyerId}
+                onChange={(e) => setForm({ ...form, leadLawyerId: e.target.value })}
+                className={inputClass}
+              >
+                {team.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.name} ({u.role})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="cas-open">Opening Date</label>
+              <input
+                id="cas-open"
+                type="date"
+                value={form.openingDate}
+                onChange={(e) => setForm({ ...form, openingDate: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="cas-priority">Priority</label>
+              <select
+                id="cas-priority"
+                value={form.priority}
+                onChange={(e) => setForm({ ...form, priority: e.target.value as PriorityLevel })}
+                className={inputClass}
+              >
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+                <option value="Urgent">Urgent</option>
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="cas-status">Status</label>
+              <select
+                id="cas-status"
+                value={form.status}
+                onChange={(e) => setForm({ ...form, status: e.target.value as CaseStatus })}
+                className={inputClass}
+              >
+                <option value="Open">Open</option>
+                <option value="Discovery">Discovery</option>
+                <option value="In Court">In Court</option>
+                <option value="On Hold">On Hold</option>
+                <option value="Closed">Closed</option>
+              </select>
+            </div>
