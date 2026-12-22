@@ -186,3 +186,65 @@ export function EmptyState({
           <button type="button" onClick={onAction} className={btnPrimaryClass}>
             {actionLabel}
           </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function SectionHeader({
+  title,
+  subtitle,
+  actions,
+}: {
+  title: string;
+  subtitle?: string;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <div className="mb-6 flex flex-col gap-3 border-b border-[#E8E0CC] pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h1 className="font-display text-3xl font-semibold text-[#1F1C1B] leading-tight">
+          {title}
+        </h1>
+        {subtitle && (
+          <p className="mt-1 text-sm text-[#6B635E]">{subtitle}</p>
+        )}
+      </div>
+      {actions && (
+        <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>
+      )}
+    </div>
+  );
+}
+
+export function NoticeBanner({
+  tone,
+  message,
+  onDismiss,
+}: {
+  tone: 'error' | 'success' | 'info';
+  message: string;
+  onDismiss?: () => void;
+}) {
+  const styles =
+    tone === 'error'
+      ? 'border-[#D9B5B8] bg-[#FBF2F3] text-[#7A1D24]'
+      : tone === 'success'
+      ? 'border-[#BDD2C4] bg-[#F2F7F4] text-[#265035]'
+      : 'border-[#E0D2B5] bg-[#FAF4E8] text-[#6B532C]';
+  return (
+    <div className={`mb-4 flex items-center justify-between gap-3 rounded-md border px-4 py-2.5 text-sm ${styles}`}>
+      <span>{message}</span>
+      {onDismiss && (
+        <button
+          type="button"
+          onClick={onDismiss}
+          className="text-xs font-medium underline hover:no-underline whitespace-nowrap"
+        >
+          Dismiss
+        </button>
+      )}
+    </div>
+  );
+}
