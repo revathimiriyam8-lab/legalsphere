@@ -182,3 +182,95 @@ export function BillingModule({
       });
       if (viewInvoice?.id === inv.id) setViewInvoice(updated);
       await onRefresh();
+      setNotice({ tone: 'success', message: `${inv.invoiceNumber} marked ${status}.` });
+    } catch (err) {
+      setNotice({ tone: 'error', message: err instanceof Error ? err.message : 'Status update failed.' });
+    }
+  }
+
+  async function handleRecordPayment(e: React.FormEvent) {
+    e.preventDefault();
+    if (!payInvoice) return;
+    setNotice(null);
+    try {
+      const updated = await apiRequest<Invoice>(`/invoices/${payInvoice.id}/payments`, {
+        method: 'POST',
+        body: JSON.stringify({
+          amount: Number(payAmount),
+          method: payMethod,
+          reference: payRef,
+          date: new Date().toISOString().slice(0, 10),
+        }),
+      });
+      setPayInvoice(null);
+      setPayAmount('');
+      setPayRef('');
+      if (viewInvoice?.id === updated.id) setViewInvoice(updated);
+      await onRefresh();
+      setNotice({ tone: 'success', message: `Payment recorded on ${updated.invoiceNumber}.` });
+    } catch (err) {
+      setNotice({ tone: 'error', message: err instanceof Error ? err.message : 'Payment failed.' });
+    }
+  }
+
+  async function handleDelete() {
+    if (!confirmDelete) return;
+    try {
+      await apiRequest(`/invoices/${confirmDelete.id}`, { method: 'DELETE' });
+      setConfirmDelete(null);
+      if (viewInvoice?.id === confirmDelete.id) setViewInvoice(null);
+      await onRefresh();
+      setNotice({ tone: 'success', message: `Deleted ${confirmDelete.invoiceNumber}.` });
+    } catch (err) {
+      setNotice({ tone: 'error', message: err instanceof Error ? err.message : 'Delete failed.' });
+      setConfirmDelete(null);
+    }
+  }
+
+  // Printable Full-Page Invoice View
+  if (viewInvoice) {
+    const cl = clientObj(viewInvoice.clientId);
+    const balance = Math.max(0, viewInvoice.total - viewInvoice.amountPaid);
+    return (
+      <div>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 no-print">
+          <button
+            type="button"
+            onClick={() => setViewInvoice(null)}
+            className={btnSecondaryClass}
+          >
+            Back to Invoices
+          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {canCreate && viewInvoice.status === 'Draft' && (
+              <button
+                type="button"
+                onClick={() => handleStatusChange(viewInvoice, 'Issued')}
+                className={btnSecondaryClass}
+              >
+                Mark Issued
+              </button>
+            )}
+            {canCreate && balance > 0.01 && viewInvoice.status !== 'Cancelled' && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPayInvoice(viewInvoice);
+                  setPayAmount(balance.toFixed(2));
+                }}
+                className={btnSecondaryClass}
+              >
+                Record Payment
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className={btnPrimaryClass}
+            >
+              <Printer className="h-4 w-4" />
+              Print Invoice
+            </button>
+          </div>
+        </div>
+
