@@ -212,3 +212,74 @@ export function AuthView({ mode, onSwitchMode, onAuthenticated, onBack }: AuthVi
                 placeholder={mode === 'register' ? 'Minimum 8 characters' : 'Enter password'}
                 className={inputClass}
               />
+            </div>
+
+            {mode === 'register' && (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className={labelClass} htmlFor="auth-role">
+                    Practice Role
+                  </label>
+                  <select
+                    id="auth-role"
+                    value={role}
+                    onChange={(e) => setRole(e.target.value as 'Lawyer' | 'Paralegal' | 'Office Staff')}
+                    className={inputClass}
+                  >
+                    <option value="Lawyer">Lawyer</option>
+                    <option value="Paralegal">Paralegal</option>
+                    <option value="Office Staff">Office Staff</option>
+                  </select>
+                </div>
+                <div>
+                  <label className={labelClass} htmlFor="auth-title">
+                    Job Title
+                  </label>
+                  <input
+                    id="auth-title"
+                    type="text"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="Associate Counsel"
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+            )}
+
+            <button type="submit" disabled={loading} className={`${btnPrimaryClass} w-full py-2.5`}>
+              {loading
+                ? 'Please wait...'
+                : mode === 'login'
+                ? 'Sign In'
+                : 'Create Account'}
+            </button>
+          </form>
+
+          {/* Seeded Demonstration Role Switcher */}
+          <div className="mt-8 border-t border-[#E8E0CC] pt-6">
+            <p className="text-xs font-medium text-[#6B635E]">
+              Quick access to demonstration firm accounts
+            </p>
+            <div className="mt-3 grid grid-cols-2 gap-2.5">
+              {DEMO_ROLES.map((item) => (
+                <button
+                  key={item.role}
+                  type="button"
+                  disabled={loading}
+                  onClick={() => handleDemoSignIn(item.role)}
+                  className={`${btnSecondaryClass} flex-col items-start gap-0.5 px-3 py-2.5 text-left`}
+                >
+                  <span className="text-xs font-semibold text-[#421119]">{item.role}</span>
+                  <span className="text-[11px] font-normal text-[#6B635E] truncate w-full">
+                    {item.name}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
