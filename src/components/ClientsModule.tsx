@@ -456,3 +456,94 @@ export function ClientsModule({ clients, user, onRefresh }: ClientsModuleProps) 
                 <p className="text-[#8C827B]">Address</p>
                 <p className="mt-0.5 text-[#1F1C1B]">{selected.address || 'Not recorded'}</p>
               </div>
+              {selected.notes && (
+                <div className="sm:col-span-2 border-t border-[#EDE7D8] pt-3">
+                  <p className="text-[#8C827B]">Notes</p>
+                  <p className="mt-0.5 text-[#3E3936] leading-relaxed">{selected.notes}</p>
+                </div>
+              )}
+            </div>
+
+            <div>
+              <h3 className="font-display text-xl font-semibold text-[#1F1C1B]">
+                Associated Cases ({selected.associatedCases?.length || 0})
+              </h3>
+              {selected.associatedCases && selected.associatedCases.length > 0 ? (
+                <div className="mt-2 divide-y divide-[#EDE7D8] rounded-md border border-[#E8E0CC] bg-[#FFFFFF]">
+                  {selected.associatedCases.map((c) => (
+                    <div key={c.id} className="flex items-center justify-between px-4 py-2.5 text-xs">
+                      <div>
+                        <span className="font-mono text-[#5C1A24]">{c.caseNumber}</span>
+                        <span className="mx-2 text-[#C6A46E]">·</span>
+                        <span className="font-medium text-[#1F1C1B]">{c.title}</span>
+                      </div>
+                      <span className={statusTextColor(c.status)}>{c.status}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-1 text-xs text-[#6B635E]">No cases currently linked to this client.</p>
+              )}
+            </div>
+
+            <div>
+              <h3 className="font-display text-xl font-semibold text-[#1F1C1B]">
+                Interaction History
+              </h3>
+              <form onSubmit={handleAddInteraction} className="mt-2 flex flex-col gap-2 sm:flex-row">
+                <select
+                  value={intType}
+                  onChange={(e) => setIntType(e.target.value as typeof intType)}
+                  className={`${inputClass} sm:w-32`}
+                >
+                  <option value="Call">Call</option>
+                  <option value="Email">Email</option>
+                  <option value="Meeting">Meeting</option>
+                  <option value="Letter">Letter</option>
+                  <option value="Note">Note</option>
+                </select>
+                <input
+                  value={intSummary}
+                  onChange={(e) => setIntSummary(e.target.value)}
+                  placeholder="Log summary of client communication..."
+                  className={`${inputClass} flex-1`}
+                />
+                <button type="submit" className={btnPrimaryClass}>
+                  Log
+                </button>
+              </form>
+
+              <div className="mt-3 divide-y divide-[#EDE7D8] rounded-md border border-[#E8E0CC] bg-[#FFFFFF]">
+                {selected.interactions.length === 0 ? (
+                  <p className="px-4 py-4 text-xs text-[#6B635E]">No interactions logged yet.</p>
+                ) : (
+                  selected.interactions.map((i) => (
+                    <div key={i.id} className="px-4 py-3 text-xs">
+                      <div className="flex items-center justify-between text-[#6B635E]">
+                        <span className="font-medium text-[#421119]">
+                          {i.type} · {i.authorName}
+                        </span>
+                        <span className="font-mono tabular-nums">{formatDate(i.date)}</span>
+                      </div>
+                      <p className="mt-1 text-[#1F1C1B] leading-relaxed">{i.summary}</p>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      <ConfirmDialog
+        open={Boolean(confirmDelete)}
+        title="Delete client profile?"
+        message={`This permanently removes ${confirmDelete?.name}. Clients with linked cases cannot be deleted.`}
+        confirmLabel="Delete Client"
+        destructive
+        onConfirm={handleDelete}
+        onCancel={() => setConfirmDelete(null)}
+      />
+    </div>
+  );
+}
