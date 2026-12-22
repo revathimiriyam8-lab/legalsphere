@@ -148,3 +148,78 @@ export function DashboardModule({ data, user, onNavigate }: DashboardModuleProps
                   axisLine={false}
                   tickLine={false}
                   tickFormatter={(v) => `$${v}`}
+                />
+                <Tooltip
+                  formatter={(value) => formatCurrency(Number(value), currency)}
+                  contentStyle={{
+                    backgroundColor: '#FBF8F1',
+                    borderColor: '#D8CEB5',
+                    borderRadius: 6,
+                    fontSize: 12,
+                  }}
+                />
+                <Bar dataKey="invoiced" name="Invoiced" fill="#5C1A24" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="collected" name="Collected" fill="#B08D57" radius={[3, 3, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="rounded-lg border border-[#E8E0CC] bg-[#FFFFFF] p-6 lg:col-span-5">
+          <div className="mb-4">
+            <h2 className="font-display text-2xl font-semibold text-[#1F1C1B]">
+              Case Status Overview
+            </h2>
+            <p className="text-xs text-[#6B635E]">
+              Distribution of all open, active, and closed firm matters
+            </p>
+          </div>
+          <div className="h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={caseStatusOverview}
+                layout="vertical"
+                margin={{ top: 4, right: 16, left: 10, bottom: 0 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#EDE7D8" horizontal={false} />
+                <XAxis
+                  type="number"
+                  allowDecimals={false}
+                  tick={{ fill: '#6B635E', fontSize: 12 }}
+                  axisLine={{ stroke: '#E8E0CC' }}
+                  tickLine={false}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="status"
+                  width={82}
+                  tick={{ fill: '#3E3936', fontSize: 12 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#FBF8F1',
+                    borderColor: '#D8CEB5',
+                    borderRadius: 6,
+                    fontSize: 12,
+                  }}
+                />
+                <Bar dataKey="count" name="Cases" radius={[0, 3, 3, 0]}>
+                  {caseStatusOverview.map((entry) => (
+                    <Cell
+                      key={entry.status}
+                      fill={STATUS_COLORS[entry.status] || '#5C1A24'}
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Split: Upcoming Hearings & Recent Activity */}
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="rounded-lg border border-[#E8E0CC] bg-[#FFFFFF] p-6 lg:col-span-6">
+          <div className="mb-4 flex items-center justify-between">
