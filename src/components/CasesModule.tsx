@@ -435,3 +435,90 @@ export function CasesModule({ cases, clients, team, settings, user, onRefresh }:
                 <option value="Closed">Closed</option>
               </select>
             </div>
+            <div>
+              <label className={labelClass} htmlFor="cas-opp">Opposing Party</label>
+              <input
+                id="cas-opp"
+                value={form.opposingParty}
+                onChange={(e) => setForm({ ...form, opposingParty: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="cas-oppc">Opposing Counsel</label>
+              <input
+                id="cas-oppc"
+                value={form.opposingCounsel}
+                onChange={(e) => setForm({ ...form, opposingCounsel: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className={labelClass} htmlFor="cas-venue">Court / Forum / Venue</label>
+              <input
+                id="cas-venue"
+                value={form.courtVenue}
+                onChange={(e) => setForm({ ...form, courtVenue: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className={labelClass} htmlFor="cas-desc">Matter Description</label>
+              <textarea
+                id="cas-desc"
+                rows={3}
+                value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <span className={labelClass}>Assigned Team</span>
+              <div className="grid grid-cols-2 gap-2 rounded-md border border-[#E8E0CC] bg-[#FFFFFF] p-3 sm:grid-cols-3">
+                {team.map((u) => (
+                  <label key={u.id} className="flex items-center gap-2 text-xs text-[#3E3936]">
+                    <input
+                      type="checkbox"
+                      checked={form.teamIds.includes(u.id) || form.leadLawyerId === u.id}
+                      onChange={() => toggleTeamMember(u.id)}
+                      disabled={form.leadLawyerId === u.id}
+                      className="accent-[#5C1A24]"
+                    />
+                    <span className="truncate">{u.name}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 border-t border-[#E8E0CC] pt-4">
+            <button type="button" onClick={() => setModalOpen(false)} className={btnSecondaryClass}>
+              Cancel
+            </button>
+            <button type="submit" disabled={saving} className={btnPrimaryClass}>
+              {saving ? 'Saving...' : editing ? 'Save Changes' : 'Open Matter'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Case Detail & Activity Timeline */}
+      <Modal
+        open={Boolean(selectedCase)}
+        title={selectedCase ? `${selectedCase.caseNumber} · ${selectedCase.title}` : ''}
+        subtitle={
+          selectedCase
+            ? `${clientName(selectedCase.clientId)} · ${selectedCase.practiceArea} · ${selectedCase.status}`
+            : ''
+        }
+        onClose={() => setSelectedCase(null)}
+        maxWidth="max-w-2xl"
+      >
+        {selectedCase && (
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 gap-3 rounded-md border border-[#E8E0CC] bg-[#FFFFFF] p-4 text-xs sm:grid-cols-2">
+              <div>
+                <p className="text-[#8C827B]">Lead Lawyer</p>
+                <p className="mt-0.5 font-medium text-[#1F1C1B]">{memberName(selectedCase.leadLawyerId)}</p>
+              </div>
+              <div>
+                <p className="text-[#8C827B]">Court / Venue</p>
