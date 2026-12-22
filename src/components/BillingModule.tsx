@@ -458,3 +458,95 @@ export function BillingModule({
                 className={inputClass}
               />
             </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setPayInvoice(null)} className={btnSecondaryClass}>
+                Cancel
+              </button>
+              <button type="submit" className={btnPrimaryClass}>
+                Save Payment
+              </button>
+            </div>
+          </form>
+        </Modal>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <SectionHeader
+        title="Billing & Invoices"
+        subtitle="Create client statements, convert billable hours, record payments, and print invoices"
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => downloadAuthenticatedFile('/exports/invoices?format=csv', 'invoices.csv')}
+              className={btnSecondaryClass}
+            >
+              <Download className="h-4 w-4" />
+              CSV
+            </button>
+            <button
+              type="button"
+              onClick={() => downloadAuthenticatedFile('/exports/invoices?format=json', 'invoices.json')}
+              className={btnSecondaryClass}
+            >
+              <Download className="h-4 w-4" />
+              JSON
+            </button>
+            {canCreate && (
+              <button type="button" onClick={openCreate} className={btnPrimaryClass}>
+                <Plus className="h-4 w-4" />
+                New Invoice
+              </button>
+            )}
+          </>
+        }
+      />
+
+      {notice && (
+        <NoticeBanner tone={notice.tone} message={notice.message} onDismiss={() => setNotice(null)} />
+      )}
+
+      <div className="mb-5 flex flex-wrap items-center gap-1 rounded-lg border border-[#E8E0CC] bg-[#F4EFE3] p-1 w-fit">
+        {['All', ...STATUSES].map((st) => (
+          <button
+            key={st}
+            type="button"
+            onClick={() => setStatusFilter(st)}
+            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+              statusFilter === st ? 'bg-[#FFFFFF] text-[#421119] shadow-sm' : 'text-[#6B635E]'
+            }`}
+          >
+            {st}
+          </button>
+        ))}
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState
+          title="No invoices match this filter"
+          description="Create a draft invoice from fixed fees, expenses, or unbilled time entries."
+          actionLabel={canCreate ? 'Create Invoice' : undefined}
+          onAction={canCreate ? openCreate : undefined}
+        />
+      ) : (
+        <div className="overflow-x-auto rounded-lg border border-[#E8E0CC] bg-[#FFFFFF]">
+          <table className="w-full min-w-[840px] text-left text-sm">
+            <thead className="border-b border-[#E8E0CC] bg-[#F4EFE3]/70 text-xs font-medium text-[#5A524C]">
+              <tr>
+                <th className="px-4 py-3">Invoice #</th>
+                <th className="px-4 py-3">Client &amp; Matter</th>
+                <th className="px-4 py-3">Due Date</th>
+                <th className="px-4 py-3 text-right">Total</th>
+                <th className="px-4 py-3 text-right">Paid</th>
+                <th className="px-4 py-3 text-right">Balance</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EDE7D8]">
+              {filtered.map((inv) => {
+                const bal = Math.max(0, inv.total - inv.amountPaid);
+                return (
