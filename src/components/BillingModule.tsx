@@ -642,3 +642,95 @@ export function BillingModule({
             <div>
               <label className={labelClass} htmlFor="inv-case">Case (optional)</label>
               <select
+                id="inv-case"
+                value={caseId}
+                onChange={(e) => setCaseId(e.target.value)}
+                className={inputClass}
+              >
+                <option value="">All client matters</option>
+                {cases.map((c) => (
+                  <option key={c.id} value={c.id}>{c.caseNumber} · {c.title}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="inv-issue">Issue Date</label>
+              <input id="inv-issue" type="date" value={issueDate} onChange={(e) => setIssueDate(e.target.value)} className={inputClass} />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="inv-due">Due Date</label>
+              <input id="inv-due" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className={inputClass} />
+            </div>
+          </div>
+
+          {/* Unbilled time entries picker */}
+          {unbilledForCase.length > 0 && (
+            <div className="rounded-md border border-[#E8E0CC] bg-[#F4EFE3]/60 p-3">
+              <p className="text-xs font-medium text-[#3E3936]">Add unbilled time entries:</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {unbilledForCase.slice(0, 6).map((te) => (
+                  <button
+                    key={te.id}
+                    type="button"
+                    onClick={() => addTimeEntryLine(te)}
+                    className="rounded border border-[#D8CEB5] bg-[#FFFFFF] px-2.5 py-1 text-xs text-[#421119] hover:bg-[#F4E9EB]"
+                  >
+                    + {te.activity} ({(te.durationMinutes / 60).toFixed(1)}h)
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Line Items */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className={labelClass}>Line Items</span>
+              <button
+                type="button"
+                onClick={() =>
+                  setItems((prev) => [
+                    ...prev,
+                    { description: '', kind: 'Service', quantity: 1, rate: 0, amount: 0 },
+                  ])
+                }
+                className={btnGhostClass}
+              >
+                + Add Line
+              </button>
+            </div>
+            {items.map((li, idx) => (
+              <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                <input
+                  required
+                  placeholder="Description"
+                  value={li.description}
+                  onChange={(e) => updateItem(idx, { description: e.target.value })}
+                  className={`${inputClass} col-span-5`}
+                />
+                <select
+                  value={li.kind}
+                  onChange={(e) => updateItem(idx, { kind: e.target.value as InvoiceLineItem['kind'] })}
+                  className={`${inputClass} col-span-2`}
+                >
+                  <option value="Service">Service</option>
+                  <option value="Time">Time</option>
+                  <option value="Fixed Fee">Fixed Fee</option>
+                  <option value="Expense">Expense</option>
+                </select>
+                <input
+                  type="number"
+                  step="0.25"
+                  min="0.25"
+                  value={li.quantity}
+                  onChange={(e) => updateItem(idx, { quantity: Number(e.target.value) })}
+                  className={`${inputClass} col-span-2 font-mono tabular-nums`}
+                />
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={li.rate}
+                  onChange={(e) => updateItem(idx, { rate: Number(e.target.value) })}
+                  className={`${inputClass} col-span-2 font-mono tabular-nums`}
+                />
