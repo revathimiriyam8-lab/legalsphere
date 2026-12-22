@@ -173,3 +173,90 @@ export function CasesModule({ cases, clients, team, settings, user, onRefresh }:
       await onRefresh();
       const updated = await apiRequest<CaseItem[]>('/cases');
       setSelectedCase(updated.find((c) => c.id === selectedCase.id) || null);
+      setNotice({ tone: 'success', message: 'Timeline update added.' });
+    } catch (err) {
+      setNotice({ tone: 'error', message: err instanceof Error ? err.message : 'Could not update timeline.' });
+    }
+  }
+
+  async function handleDelete() {
+    if (!confirmDelete) return;
+    setNotice(null);
+    try {
+      await apiRequest(`/cases/${confirmDelete.id}`, { method: 'DELETE' });
+      setNotice({ tone: 'success', message: `Removed matter ${confirmDelete.caseNumber}.` });
+      if (selectedCase?.id === confirmDelete.id) setSelectedCase(null);
+      setConfirmDelete(null);
+      await onRefresh();
+    } catch (err) {
+      setNotice({ tone: 'error', message: err instanceof Error ? err.message : 'Delete failed.' });
+      setConfirmDelete(null);
+    }
+  }
+
+  return (
+    <div>
+      <SectionHeader
+        title="Cases & Matters"
+        subtitle={`${cases.filter((c) => c.status !== 'Closed').length} active · ${cases.length} total files`}
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => downloadAuthenticatedFile('/exports/cases?format=csv', 'cases.csv')}
+              className={btnSecondaryClass}
+            >
+              <Download className="h-4 w-4" />
+              Export CSV
+            </button>
+            {canModify && (
+              <button type="button" onClick={openCreate} className={btnPrimaryClass}>
+                <Plus className="h-4 w-4" />
+                New Matter
+              </button>
+            )}
+          </>
+        }
+      />
+
+      {notice && (
+        <NoticeBanner tone={notice.tone} message={notice.message} onDismiss={() => setNotice(null)} />
+      )}
+
+      <div className="mb-5 grid grid-cols-1 gap-3 md:grid-cols-12">
+        <div className="relative md:col-span-6">
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#8C827B]" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by reference number, title, client, or opposing party..."
+            className={`${inputClass} pl-9`}
+          />
+        </div>
+        <div className="md:col-span-3">
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={inputClass}>
+            <option value="All">All statuses</option>
+            <option value="Open">Open</option>
+            <option value="Discovery">Discovery</option>
+            <option value="In Court">In Court</option>
+            <option value="On Hold">On Hold</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </div>
+        <div className="md:col-span-3">
+          <select value={areaFilter} onChange={(e) => setAreaFilter(e.target.value)} className={inputClass}>
+            <option value="All">All practice areas</option>
+            {settings.practiceAreas.map((area) => (
+              <option key={area} value={area}>
+                {area}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState
+          title="No matters found"
+          description="Try broadening your filters or open a new case file to start tracking activity."
