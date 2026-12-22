@@ -273,3 +273,94 @@ export function ClientsModule({ clients, user, onRefresh }: ClientsModuleProps) 
                     {c.status}
                   </td>
                   <td className="px-4 py-3 text-right">
+                    <div className="inline-flex items-center gap-1">
+                      <button type="button" onClick={() => setSelected(c)} className={btnGhostClass}>
+                        History
+                      </button>
+                      <button type="button" onClick={() => openEdit(c)} className={btnGhostClass}>
+                        Edit
+                      </button>
+                      {canDelete && (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDelete(c)}
+                          className="rounded-md px-2.5 py-1.5 text-xs font-medium text-[#8B2028] hover:bg-[#FBF2F3]"
+                        >
+                          Delete
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Create / Edit Client Modal */}
+      <Modal
+        open={modalOpen}
+        title={editing ? 'Edit Client Profile' : 'New Client Profile'}
+        subtitle="Record individual or organizational contact and communication details."
+        onClose={() => setModalOpen(false)}
+      >
+        <form onSubmit={handleSave} className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <label className={labelClass} htmlFor="cli-name">
+                Client / Organization Name *
+              </label>
+              <input
+                id="cli-name"
+                required
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="cli-type">Client Type</label>
+              <select
+                id="cli-type"
+                value={form.clientType}
+                onChange={(e) => setForm({ ...form, clientType: e.target.value as 'Individual' | 'Organization' })}
+                className={inputClass}
+              >
+                <option value="Individual">Individual</option>
+                <option value="Organization">Organization</option>
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="cli-contact">Primary Contact Person</label>
+              <input
+                id="cli-contact"
+                value={form.contactPerson}
+                onChange={(e) => setForm({ ...form, contactPerson: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="cli-email">Email Address</label>
+              <input
+                id="cli-email"
+                type="email"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="cli-phone">Phone Number</label>
+              <input
+                id="cli-phone"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className={labelClass} htmlFor="cli-address">Mailing Address</label>
+              <input
+                id="cli-address"
+                value={form.address}
