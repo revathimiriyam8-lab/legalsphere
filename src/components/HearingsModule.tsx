@@ -350,3 +350,91 @@ export function HearingsModule({ hearings, cases, user, onRefresh }: HearingsMod
                     <div>{formatDate(h.date)}</div>
                     <div className="text-[#6B635E]">{h.time}</div>
                   </td>
+                  <td className="px-4 py-3">
+                    <p className="font-medium text-[#1F1C1B]">{h.title}</p>
+                    <p className="text-xs text-[#6B635E]">{caseLabel(h.caseId)}</p>
+                  </td>
+                  <td className="px-4 py-3 text-xs text-[#3E3936]">{h.hearingType}</td>
+                  <td className="px-4 py-3 text-xs text-[#3E3936]">
+                    <div>{h.courtVenue || '—'}</div>
+                    <div className="text-[#6B635E]">{h.courtroom || h.judge || ''}</div>
+                  </td>
+                  <td className={`px-4 py-3 text-xs font-medium ${statusTextColor(h.status)}`}>
+                    {h.status}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <div className="inline-flex items-center gap-1">
+                      <button type="button" onClick={() => openEdit(h)} className={btnGhostClass}>
+                        Details
+                      </button>
+                      {canDelete && (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDelete(h)}
+                          className="rounded-md px-2.5 py-1.5 text-xs font-medium text-[#8B2028] hover:bg-[#FBF2F3]"
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Hearing Modal */}
+      <Modal
+        open={modalOpen}
+        title={editing ? 'Edit Hearing Record' : 'Schedule Court Hearing'}
+        subtitle="Record venue, room, presiding official, and preparation notes."
+        onClose={() => setModalOpen(false)}
+      >
+        <form onSubmit={handleSave} className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <label className={labelClass} htmlFor="hrg-title">Hearing Title *</label>
+              <input
+                id="hrg-title"
+                required
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className={labelClass} htmlFor="hrg-case">Associated Case *</label>
+              <select
+                id="hrg-case"
+                required
+                value={form.caseId}
+                onChange={(e) => setForm({ ...form, caseId: e.target.value })}
+                className={inputClass}
+              >
+                {cases.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.caseNumber} · {c.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="hrg-date">Date *</label>
+              <input
+                id="hrg-date"
+                type="date"
+                required
+                value={form.date}
+                onChange={(e) => setForm({ ...form, date: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="hrg-time">Time</label>
+              <input
+                id="hrg-time"
+                type="time"
+                value={form.time}
+                onChange={(e) => setForm({ ...form, time: e.target.value })}
