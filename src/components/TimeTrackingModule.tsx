@@ -366,3 +366,76 @@ export function TimeTrackingModule({
                 min="0.25"
                 max="24"
                 required
+                value={form.hours}
+                onChange={(e) => setForm({ ...form, hours: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="tm-rate">Hourly Rate ({settings.currency})</label>
+              <input
+                id="tm-rate"
+                type="number"
+                min="0"
+                step="1"
+                required
+                value={form.hourlyRate}
+                onChange={(e) => setForm({ ...form, hourlyRate: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className={labelClass} htmlFor="tm-activity">Activity *</label>
+              <input
+                id="tm-activity"
+                required
+                value={form.activity}
+                onChange={(e) => setForm({ ...form, activity: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className={labelClass} htmlFor="tm-desc">Work Description</label>
+              <textarea
+                id="tm-desc"
+                rows={2}
+                value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="flex items-center gap-2 text-sm text-[#1F1C1B]">
+                <input
+                  type="checkbox"
+                  checked={form.billable}
+                  onChange={(e) => setForm({ ...form, billable: e.target.checked })}
+                  className="accent-[#5C1A24]"
+                />
+                Billable time ({formatCurrency(form.billable ? Number(form.hours || 0) * Number(form.hourlyRate || 0) : 0, settings.currency)})
+              </label>
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 border-t border-[#E8E0CC] pt-4">
+            <button type="button" onClick={() => setModalOpen(false)} className={btnSecondaryClass}>
+              Cancel
+            </button>
+            <button type="submit" disabled={saving} className={btnPrimaryClass}>
+              {saving ? 'Saving...' : 'Save Time Entry'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      <ConfirmDialog
+        open={Boolean(confirmDelete)}
+        title="Delete time entry?"
+        message="This removes the logged hours from timesheets."
+        confirmLabel="Delete"
+        destructive
+        onConfirm={handleDelete}
+        onCancel={() => setConfirmDelete(null)}
+      />
+    </div>
+  );
+}
