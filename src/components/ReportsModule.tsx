@@ -199,3 +199,69 @@ export function ReportsModule({ reports }: ReportsModuleProps) {
                 </td>
               </tr>
             ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Client Activity & Hearing Schedule */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="rounded-lg border border-[#E8E0CC] bg-[#FFFFFF] overflow-x-auto lg:col-span-7">
+          <div className="border-b border-[#E8E0CC] px-5 py-4">
+            <h2 className="font-display text-2xl font-semibold text-[#1F1C1B]">
+              Client Activity &amp; Billing
+            </h2>
+          </div>
+          <table className="w-full min-w-[540px] text-left text-xs">
+            <thead className="border-b border-[#E8E0CC] bg-[#F4EFE3]/70 text-[#5A524C]">
+              <tr>
+                <th className="px-4 py-3">Client</th>
+                <th className="px-3 py-3 text-right">Cases</th>
+                <th className="px-3 py-3 text-right">Billed</th>
+                <th className="px-3 py-3 text-right">Paid</th>
+                <th className="px-4 py-3 text-right">Outstanding</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EDE7D8]">
+              {clientActivity.map((c) => (
+                <tr key={c.clientId}>
+                  <td className="px-4 py-2.5 font-medium text-[#1F1C1B]">{c.name}</td>
+                  <td className="px-3 py-2.5 text-right font-mono tabular-nums">{c.caseCount}</td>
+                  <td className="px-3 py-2.5 text-right font-mono tabular-nums">
+                    {formatCurrency(c.billed, currency)}
+                  </td>
+                  <td className="px-3 py-2.5 text-right font-mono text-[#2D5A3D] tabular-nums">
+                    {formatCurrency(c.paid, currency)}
+                  </td>
+                  <td className="px-4 py-2.5 text-right font-mono font-medium text-[#421119] tabular-nums">
+                    {formatCurrency(c.outstanding, currency)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="rounded-lg border border-[#E8E0CC] bg-[#FFFFFF] overflow-hidden lg:col-span-5">
+          <div className="border-b border-[#E8E0CC] px-5 py-4">
+            <h2 className="font-display text-2xl font-semibold text-[#1F1C1B]">
+              Hearing Calendar Report
+            </h2>
+          </div>
+          <div className="divide-y divide-[#EDE7D8]">
+            {hearingsReport.slice(0, 7).map((h) => (
+              <div key={h.id} className="flex items-start justify-between gap-3 px-5 py-3 text-xs">
+                <div className="min-w-0">
+                  <p className="font-medium text-[#1F1C1B] truncate">{h.title}</p>
+                  <p className="text-[#6B635E] truncate">{h.caseNumber} · {h.courtVenue}</p>
+                </div>
+                <span className="shrink-0 font-mono text-[#421119] tabular-nums">
+                  {formatDate(h.date)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
