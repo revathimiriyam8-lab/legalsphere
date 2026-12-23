@@ -393,3 +393,82 @@ export function DocumentsModule({ documents, cases, user, onRefresh }: Documents
         </form>
       </Modal>
 
+      {/* Version History Modal */}
+      <Modal
+        open={Boolean(versionDoc)}
+        title={versionDoc?.title || ''}
+        subtitle={versionDoc ? `${versionDoc.category} · ${caseLabel(versionDoc.caseId)}` : ''}
+        onClose={() => setVersionDoc(null)}
+        maxWidth="max-w-2xl"
+      >
+        {versionDoc && (
+          <div className="space-y-5">
+            <div className="divide-y divide-[#EDE7D8] rounded-md border border-[#E8E0CC] bg-[#FFFFFF]">
+              {[...versionDoc.versions].reverse().map((v) => (
+                <div key={v.version} className="flex items-start justify-between gap-4 px-4 py-3 text-xs">
+                  <div className="min-w-0">
+                    <p className="font-medium text-[#1F1C1B]">
+                      Version {v.version} — {v.originalFileName}
+                    </p>
+                    <p className="mt-0.5 text-[#6B635E]">
+                      {v.uploadedBy} · {formatDate(v.uploadedAt)} · {formatBytes(v.sizeBytes)}
+                    </p>
+                    {v.notes && <p className="mt-1 text-[#3E3936]">{v.notes}</p>}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      downloadAuthenticatedFile(
+                        `/documents/${versionDoc.id}/download?version=${v.version}`,
+                        v.originalFileName
+                      )
+                    }
+                    className={btnGhostClass}
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Get v{v.version}
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <form
+              onSubmit={handleUploadVersion}
+              className="space-y-3 rounded-md border border-[#E8E0CC] bg-[#F4EFE3]/60 p-4"
+            >
+              <h3 className="font-display text-lg font-semibold text-[#1F1C1B]">
+                Upload New Revision (v{versionDoc.currentVersion + 1})
+              </h3>
+              <input
+                type="file"
+                required
+                accept=".pdf,.doc,.docx,.txt,.csv,.rtf,.xlsx,.png,.jpg,.jpeg"
+                onChange={(e) => setVersionFile(e.target.files?.[0] || null)}
+                className={inputClass}
+              />
+              <input
+                value={versionNotes}
+                onChange={(e) => setVersionNotes(e.target.value)}
+                placeholder="Describe changes in this revision..."
+                className={inputClass}
+              />
+              <button type="submit" disabled={uploading} className={btnPrimaryClass}>
+                {uploading ? 'Uploading...' : 'Save New Version'}
+              </button>
+            </form>
+          </div>
+        )}
+      </Modal>
+
+      <ConfirmDialog
+        open={Boolean(confirmDelete)}
+        title="Delete document record?"
+        message={`This deletes "${confirmDelete?.title}" and all ${confirmDelete?.versions.length || 0} stored local version file(s).`}
+        confirmLabel="Delete Document"
+        destructive
+        onConfirm={handleDelete}
+        onCancel={() => setConfirmDelete(null)}
+      />
+    </div>
+  );
+}
