@@ -155,3 +155,81 @@ export function TasksModule({ tasks, cases, clients, team, user, onRefresh }: Ta
       setConfirmDelete(null);
     }
   }
+
+  return (
+    <div>
+      <SectionHeader
+        title="Tasks & Deadlines"
+        subtitle={
+          overdueCount > 0
+            ? `${overdueCount} overdue deadline${overdueCount === 1 ? '' : 's'} require attention`
+            : 'All active deadlines are currently on schedule'
+        }
+        actions={
+          <button type="button" onClick={openCreate} className={btnPrimaryClass}>
+            <Plus className="h-4 w-4" />
+            New Task
+          </button>
+        }
+      />
+
+      {notice && (
+        <NoticeBanner tone={notice.tone} message={notice.message} onDismiss={() => setNotice(null)} />
+      )}
+
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex items-center gap-1 rounded-lg border border-[#E8E0CC] bg-[#F4EFE3] p-1">
+          {(
+            [
+              ['active', 'Active Tasks'],
+              ['calendar', 'Deadline Calendar'],
+              ['history', 'Completion History'],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setTab(key)}
+              className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                tab === key ? 'bg-[#FFFFFF] text-[#421119] shadow-sm' : 'text-[#6B635E]'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <select
+          value={assigneeFilter}
+          onChange={(e) => setAssigneeFilter(e.target.value)}
+          className={`${inputClass} w-52`}
+        >
+          <option value="All">All team members</option>
+          {team.map((u) => (
+            <option key={u.id} value={u.id}>
+              {u.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState
+          title={tab === 'history' ? 'No completed tasks yet' : 'No open tasks'}
+          description="Create tasks linked to clients or cases to keep deadlines visible across the firm."
+          actionLabel="Create Task"
+          onAction={openCreate}
+        />
+      ) : tab === 'calendar' ? (
+        <div className="space-y-4">
+          {groupedByDueDate.map(([date, list]) => {
+            const isOverdue = date < today;
+            return (
+              <div key={date} className="rounded-lg border border-[#E8E0CC] bg-[#FFFFFF] overflow-hidden">
+                <div
+                  className={`flex items-center justify-between border-b border-[#EDE7D8] px-4 py-2.5 text-xs font-medium ${
+                    isOverdue ? 'bg-[#FBF2F3] text-[#8B2028]' : 'bg-[#F4EFE3]/60 text-[#3E3936]'
+                  }`}
+                >
+                  <span className="font-mono tabular-nums">{formatDate(date)}</span>
+                  <span>{isOverdue ? 'Overdue' : date === today ? 'Due Today' : `${list.length} due`}</span>
