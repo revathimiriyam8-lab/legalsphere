@@ -132,3 +132,70 @@ export function ReportsModule({ reports }: ReportsModuleProps) {
                   axisLine={false}
                   tickLine={false}
                 />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#FBF8F1',
+                    borderColor: '#D8CEB5',
+                    borderRadius: 6,
+                    fontSize: 12,
+                  }}
+                />
+                <Bar dataKey="count" name="Matters" fill="#5C1A24" radius={[3, 3, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="rounded-lg border border-[#E8E0CC] bg-[#FFFFFF] p-6 lg:col-span-5">
+          <h2 className="font-display text-2xl font-semibold text-[#1F1C1B]">
+            Case Status Breakdown
+          </h2>
+          <div className="mt-4 divide-y divide-[#EDE7D8]">
+            {caseStatusOverview.map((row) => {
+              const pct = metrics.totalCases
+                ? Math.round((row.count / metrics.totalCases) * 100)
+                : 0;
+              return (
+                <div key={row.status} className="flex items-center justify-between py-3 text-sm">
+                  <span className={`font-medium ${statusTextColor(row.status)}`}>{row.status}</span>
+                  <span className="font-mono text-xs text-[#3E3936] tabular-nums">
+                    {row.count} matter{row.count === 1 ? '' : 's'} · {pct}%
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Lawyer Workload Table */}
+      <div className="mb-6 rounded-lg border border-[#E8E0CC] bg-[#FFFFFF] overflow-x-auto">
+        <div className="border-b border-[#E8E0CC] px-5 py-4">
+          <h2 className="font-display text-2xl font-semibold text-[#1F1C1B]">
+            Lawyer &amp; Staff Workload
+          </h2>
+        </div>
+        <table className="w-full min-w-[700px] text-left text-sm">
+          <thead className="border-b border-[#E8E0CC] bg-[#F4EFE3]/70 text-xs font-medium text-[#5A524C]">
+            <tr>
+              <th className="px-5 py-3">Name</th>
+              <th className="px-4 py-3">Role</th>
+              <th className="px-4 py-3 text-right">Active Matters</th>
+              <th className="px-4 py-3 text-right">Open Tasks</th>
+              <th className="px-4 py-3 text-right">Total Hrs</th>
+              <th className="px-4 py-3 text-right">Billable Hrs</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#EDE7D8]">
+            {workload.map((w) => (
+              <tr key={w.userId}>
+                <td className="px-5 py-3 font-medium text-[#1F1C1B]">{w.name}</td>
+                <td className="px-4 py-3 text-xs text-[#6B635E]">{w.role}</td>
+                <td className="px-4 py-3 text-right font-mono text-xs tabular-nums">{w.assignedCases}</td>
+                <td className="px-4 py-3 text-right font-mono text-xs tabular-nums">{w.openTasks}</td>
+                <td className="px-4 py-3 text-right font-mono text-xs tabular-nums">{w.totalHours}</td>
+                <td className="px-4 py-3 text-right font-mono text-xs font-medium text-[#421119] tabular-nums">
+                  {w.billableHours}
+                </td>
+              </tr>
+            ))}
