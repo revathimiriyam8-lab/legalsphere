@@ -213,3 +213,74 @@ export function LandingPage({ onOpenLogin, onOpenRegister, onQuickDemo }: Landin
               </p>
             </div>
 
+            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+              {MODULES.map((m) => (
+                <article
+                  key={m.num}
+                  className="rounded-lg border border-[#E8E0CC] bg-[#FFFFFF] p-7"
+                >
+                  <p className="font-mono text-xs text-[#8D6E3B] tabular-nums">{m.num}.</p>
+                  <h3 className="mt-2 font-display text-2xl font-semibold text-[#1F1C1B]">
+                    {m.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#3E3936]">{m.description}</p>
+                </article>
+              ))}
+            </div>
+
+            {/* Editorial Media Split */}
+            <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
+              <div className="overflow-hidden rounded-lg border border-[#E8E0CC] bg-[#2C0B10] lg:col-span-7">
+                <img
+                  src={BOARDROOM_IMG}
+                  alt="Conference table with cream parchment dossier tied in muted gold ribbon and burgundy portfolio"
+                  referrerPolicy="no-referrer"
+                  className="h-72 w-full object-cover lg:h-80"
+                />
+              </div>
+              <div className="flex flex-col justify-between rounded-lg border border-[#E8E0CC] bg-[#421119] p-8 text-[#FBF8F1] lg:col-span-5">
+                <div>
+                  <h3 className="font-display text-3xl font-semibold leading-tight">
+                    Audit-ready billing &amp; printable invoices
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-[#E8E0CC]">
+                    Convert tracked billable hours, fixed fees, and case expenses into formatted
+                    client invoices with partial payment logs, discount fields, and one-click print
+                    output.
+                  </p>
+                </div>
+                <div className="mt-6 grid grid-cols-2 gap-4 border-t border-[#742330] pt-5 text-xs text-[#E8E0CC]">
+                  <div className="flex items-center gap-2">
+                    <Receipt className="h-4 w-4 text-[#C6A46E]" />
+                    <span>Invoice Ledger</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Calendar className="h-4 w-4 text-[#C6A46E]" />
+                    <span>Court Docket</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <FileText className="h-4 w-4 text-[#C6A46E]" />
+                    <span>Versioned Files</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="h-4 w-4 text-[#C6A46E]" />
+                    <span>Role Controls</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Roles & Quick Demo Section */}
+        <section id="roles" className="border-t border-[#E8E0CC] py-16">
+          <div className="mx-auto max-w-7xl px-6">
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+              <div className="lg:col-span-5">
+                <h2 className="font-display text-4xl font-semibold text-[#1F1C1B]">
+                  Role-specific access across your firm
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-[#3E3936]">
+                  Explore the fictional demonstration firm immediately by selecting any office
+                  role below, or register a dedicated account on the sign-in screen.
+                </p>
