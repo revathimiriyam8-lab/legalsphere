@@ -227,3 +227,79 @@ export function TeamModule({ team, settings, user, onRefresh }: TeamModuleProps)
         open={Boolean(editing)}
         title={`Manage ${editing?.name || ''}`}
         subtitle="Update role permissions, hourly billing rate, and assigned practice areas."
+        onClose={() => setEditing(null)}
+      >
+        <form onSubmit={handleSave} className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelClass} htmlFor="tm-role">Role</label>
+              <select
+                id="tm-role"
+                value={form.role}
+                onChange={(e) => setForm({ ...form, role: e.target.value as UserRole })}
+                className={inputClass}
+              >
+                {ALL_ROLES.map((r) => (
+                  <option key={r} value={r}>{r}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="tm-rate">Hourly Rate ({settings.currency})</label>
+              <input
+                id="tm-rate"
+                type="number"
+                min="0"
+                value={form.hourlyRate}
+                onChange={(e) => setForm({ ...form, hourlyRate: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className={labelClass} htmlFor="tm-title">Title</label>
+              <input
+                id="tm-title"
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className={labelClass} htmlFor="tm-phone">Phone</label>
+              <input
+                id="tm-phone"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <span className={labelClass}>Practice Areas</span>
+              <div className="grid grid-cols-2 gap-2 rounded-md border border-[#E8E0CC] bg-[#FFFFFF] p-3">
+                {settings.practiceAreas.map((area) => (
+                  <label key={area} className="flex items-center gap-2 text-xs text-[#3E3936]">
+                    <input
+                      type="checkbox"
+                      checked={form.practiceAreas.includes(area)}
+                      onChange={() => togglePracticeArea(area)}
+                      className="accent-[#5C1A24]"
+                    />
+                    <span>{area}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 border-t border-[#E8E0CC] pt-4">
+            <button type="button" onClick={() => setEditing(null)} className={btnSecondaryClass}>
+              Cancel
+            </button>
+            <button type="submit" disabled={saving} className={btnPrimaryClass}>
+              {saving ? 'Saving...' : 'Save Profile'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
