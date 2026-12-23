@@ -284,3 +284,74 @@ export function SettingsModule({ settings, user, onRefresh }: SettingsModuleProp
                   <button
                     type="button"
                     onClick={() => removePracticeArea(area)}
+                    aria-label={`Remove ${area}`}
+                    className="text-[#6B635E] hover:text-[#8B2028]"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
+              </span>
+            ))}
+          </div>
+          {isAdmin && (
+            <div className="mt-4 flex max-w-md gap-2">
+              <input
+                value={newArea}
+                onChange={(e) => setNewArea(e.target.value)}
+                placeholder="Add new practice area..."
+                className={inputClass}
+              />
+              <button type="button" onClick={addPracticeArea} className={btnSecondaryClass}>
+                <Plus className="h-4 w-4" />
+                Add
+              </button>
+            </div>
+          )}
+        </section>
+
+        {isAdmin && (
+          <div className="flex justify-end">
+            <button type="submit" disabled={saving} className={btnPrimaryClass}>
+              {saving ? 'Saving...' : 'Save Settings'}
+            </button>
+          </div>
+        )}
+      </form>
+
+      {/* Backup & Restore */}
+      {isAdmin && (
+        <section className="mt-6 rounded-lg border border-[#E8E0CC] bg-[#FFFFFF] p-6">
+          <h2 className="font-display text-2xl font-semibold text-[#1F1C1B]">
+            JSON Backup &amp; Restore
+          </h2>
+          <p className="mt-1 text-xs text-[#6B635E]">
+            Download a complete snapshot of clients, cases, documents metadata, hearings, tasks, time entries, invoices, and settings.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() =>
+                downloadAuthenticatedFile('/settings/backup', 'legalsphere_backup.json')
+              }
+              className={btnSecondaryClass}
+            >
+              <Download className="h-4 w-4" />
+              Download Backup JSON
+            </button>
+
+            <label className={`${btnSecondaryClass} cursor-pointer`}>
+              <Upload className="h-4 w-4" />
+              Restore From Backup
+              <input
+                type="file"
+                accept=".json,application/json"
+                onChange={handleRestoreFile}
+                className="sr-only"
+              />
+            </label>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
