@@ -438,3 +438,91 @@ export function HearingsModule({ hearings, cases, user, onRefresh }: HearingsMod
                 type="time"
                 value={form.time}
                 onChange={(e) => setForm({ ...form, time: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="hrg-type">Hearing Type</label>
+              <input
+                id="hrg-type"
+                value={form.hearingType}
+                onChange={(e) => setForm({ ...form, hearingType: e.target.value })}
+                placeholder="Motion Hearing, Mediation..."
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="hrg-status">Status</label>
+              <select
+                id="hrg-status"
+                value={form.status}
+                onChange={(e) => setForm({ ...form, status: e.target.value as Hearing['status'] })}
+                className={inputClass}
+              >
+                <option value="Scheduled">Scheduled</option>
+                <option value="Completed">Completed</option>
+                <option value="Adjourned">Adjourned</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="hrg-venue">Court / Venue</label>
+              <input
+                id="hrg-venue"
+                value={form.courtVenue}
+                onChange={(e) => setForm({ ...form, courtVenue: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="hrg-room">Courtroom / Suite</label>
+              <input
+                id="hrg-room"
+                value={form.courtroom}
+                onChange={(e) => setForm({ ...form, courtroom: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className={labelClass} htmlFor="hrg-judge">Presiding Judge / Mediator</label>
+              <input
+                id="hrg-judge"
+                value={form.judge}
+                onChange={(e) => setForm({ ...form, judge: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className={labelClass} htmlFor="hrg-notes">Preparation Notes</label>
+              <textarea
+                id="hrg-notes"
+                rows={3}
+                value={form.preparationNotes}
+                onChange={(e) => setForm({ ...form, preparationNotes: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 border-t border-[#E8E0CC] pt-4">
+            <button type="button" onClick={() => setModalOpen(false)} className={btnSecondaryClass}>
+              Cancel
+            </button>
+            <button type="submit" disabled={saving} className={btnPrimaryClass}>
+              {saving ? 'Saving...' : editing ? 'Save Changes' : 'Schedule Hearing'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      <ConfirmDialog
+        open={Boolean(confirmDelete)}
+        title="Remove hearing from docket?"
+        message={`This permanently removes "${confirmDelete?.title}" scheduled for ${confirmDelete ? formatDate(confirmDelete.date) : ''}.`}
+        confirmLabel="Remove"
+        destructive
+        onConfirm={handleDelete}
+        onCancel={() => setConfirmDelete(null)}
+      />
+    </div>
+  );
+}
