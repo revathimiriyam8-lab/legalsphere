@@ -75,3 +75,80 @@ export default function App() {
   const [hearings, setHearings] = useState<Hearing[]>([]);
   const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [timeEntries, setTimeEntries] = useState<TimeEntry[]>([]);
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [team, setTeam] = useState<User[]>([]);
+  const [settings, setSettings] = useState<FirmSettings | null>(null);
+  const [reports, setReports] = useState<ReportsPayload | null>(null);
+  const [loadingData, setLoadingData] = useState(false);
+  const [globalError, setGlobalError] = useState<string | null>(null);
+
+  const loadWorkspaceData = useCallback(async () => {
+    setLoadingData(true);
+    setGlobalError(null);
+    try {
+      const [
+        dashData,
+        clientsData,
+        casesData,
+        docsData,
+        hearingsData,
+        tasksData,
+        timeData,
+        invData,
+        teamData,
+        settingsData,
+        reportsData,
+      ] = await Promise.all([
+        apiRequest<DashboardData>('/dashboard'),
+        apiRequest<Client[]>('/clients'),
+        apiRequest<CaseItem[]>('/cases'),
+        apiRequest<DocumentItem[]>('/documents'),
+        apiRequest<Hearing[]>('/hearings'),
+        apiRequest<TaskItem[]>('/tasks'),
+        apiRequest<TimeEntry[]>('/time-entries'),
+        apiRequest<Invoice[]>('/invoices'),
+        apiRequest<User[]>('/team'),
+        apiRequest<FirmSettings>('/settings'),
+        apiRequest<ReportsPayload>('/reports'),
+      ]);
+      setDashboard(dashData);
+      setClients(clientsData);
+      setCases(casesData);
+      setDocuments(docsData);
+      setHearings(hearingsData);
+      setTasks(tasksData);
+      setTimeEntries(timeData);
+      setInvoices(invData);
+      setTeam(teamData);
+      setSettings(settingsData);
+      setReports(reportsData);
+    } catch (err) {
+      setGlobalError(err instanceof Error ? err.message : 'Unable to load practice data.');
+    } finally {
+      setLoadingData(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (viewMode === 'app' && user) {
+      void loadWorkspaceData();
+    }
+  }, [viewMode, user, loadWorkspaceData]);
+
+  function handleAuthenticated(token: string, nextUser: User) {
+    setAuthToken(token);
+    setUser(nextUser);
+    setSection('dashboard');
+    setViewMode('app');
+  }
+
+  async function handleQuickDemo(role: UserRole) {
+    try {
+      const res = await apiRequest<{ token: string; user: User }>('/auth/demo-login', {
+        method: 'POST',
+        body: JSON.stringify({ role }),
+      });
+      handleAuthenticated(res.token, res.user);
+    } catch {
+      setViewMode('login');
+    }
