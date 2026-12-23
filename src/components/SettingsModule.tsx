@@ -213,3 +213,74 @@ export function SettingsModule({ settings, user, onRefresh }: SettingsModuleProp
                 disabled={!isAdmin}
                 value={form.roleRates.Administrator}
                 onChange={(e) =>
+                  setForm({
+                    ...form,
+                    roleRates: { ...form.roleRates, Administrator: Number(e.target.value) },
+                  })
+                }
+                className={`${inputClass} font-mono`}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="set-rate-law">Lawyer Rate</label>
+              <input
+                id="set-rate-law"
+                type="number"
+                min="0"
+                disabled={!isAdmin}
+                value={form.roleRates.Lawyer}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    roleRates: { ...form.roleRates, Lawyer: Number(e.target.value) },
+                  })
+                }
+                className={`${inputClass} font-mono`}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="set-rate-para">Paralegal Rate</label>
+              <input
+                id="set-rate-para"
+                type="number"
+                min="0"
+                disabled={!isAdmin}
+                value={form.roleRates.Paralegal}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    roleRates: { ...form.roleRates, Paralegal: Number(e.target.value) },
+                  })
+                }
+                className={`${inputClass} font-mono`}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="set-terms">Payment Terms (Days)</label>
+              <input
+                id="set-terms"
+                type="number"
+                min="1"
+                disabled={!isAdmin}
+                value={form.paymentTermsDays}
+                onChange={(e) => setForm({ ...form, paymentTermsDays: Number(e.target.value) })}
+                className={`${inputClass} font-mono`}
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* Practice Areas */}
+        <section className="rounded-lg border border-[#E8E0CC] bg-[#FFFFFF] p-6">
+          <h2 className="font-display text-2xl font-semibold text-[#1F1C1B]">Practice Areas</h2>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {form.practiceAreas.map((area) => (
+              <span
+                key={area}
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#D8CEB5] bg-[#F4EFE3] px-3 py-1.5 text-xs font-medium text-[#1F1C1B]"
+              >
+                {area}
+                {isAdmin && form.practiceAreas.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => removePracticeArea(area)}
