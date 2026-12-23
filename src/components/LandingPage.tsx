@@ -141,3 +141,75 @@ export function LandingPage({ onOpenLogin, onOpenRegister, onQuickDemo }: Landin
                 >
                   Get Started
                   <ArrowRight className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenLogin}
+                  className="inline-flex items-center gap-2 rounded-md border border-[#C6A46E] bg-transparent px-6 py-3 text-sm font-medium text-[#421119] hover:bg-[#F4EFE3] transition-colors whitespace-nowrap"
+                >
+                  Login to Chambers
+                </button>
+              </div>
+
+              <p className="mt-6 text-xs leading-relaxed text-[#6B635E]">
+                Administrative notice: LegalSphere is a practice management tool and does not
+                provide legal advice, legal opinions, or automated document verification.
+              </p>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="relative h-full min-h-[340px] overflow-hidden rounded-lg border border-[#D8CEB5] bg-[#2C0B10]">
+                <img
+                  src={HERO_IMG}
+                  alt="Law firm reference library with walnut shelves and warm brass desk lamps"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#171413]/75 via-[#171413]/20 to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 p-6 text-[#FBF8F1]">
+                  <p className="font-display text-2xl font-medium">
+                    Built for daily chambers administration
+                  </p>
+                  <p className="mt-1 text-xs text-[#E8E0CC]">
+                    Structured JSON records · Local document storage · Role-based access
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Full-width Operational Summary Strip */}
+          <div className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[#E8E0CC] bg-[#E8E0CC] md:grid-cols-4">
+            <div className="bg-[#FFFFFF] px-6 py-5">
+              <p className="font-mono text-2xl font-medium text-[#421119] tabular-nums">11</p>
+              <p className="mt-1 text-xs text-[#6B635E]">Integrated office modules</p>
+            </div>
+            <div className="bg-[#FFFFFF] px-6 py-5">
+              <p className="font-mono text-2xl font-medium text-[#421119] tabular-nums">4</p>
+              <p className="mt-1 text-xs text-[#6B635E]">Role-based permission tiers</p>
+            </div>
+            <div className="bg-[#FFFFFF] px-6 py-5">
+              <p className="font-mono text-2xl font-medium text-[#421119] tabular-nums">Local</p>
+              <p className="mt-1 text-xs text-[#6B635E]">JSON records &amp; document vault</p>
+            </div>
+            <div className="bg-[#FFFFFF] px-6 py-5">
+              <p className="font-mono text-2xl font-medium text-[#421119] tabular-nums">CSV / JSON</p>
+              <p className="mt-1 text-xs text-[#6B635E]">Reports, billing &amp; firm backups</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Core Modules */}
+        <section id="modules" className="border-t border-[#E8E0CC] bg-[#F4EFE3]/60 py-16">
+          <div className="mx-auto max-w-7xl px-6">
+            <div className="max-w-2xl">
+              <h2 className="font-display text-4xl font-semibold text-[#1F1C1B]">
+                Coordinated legal office operations
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-[#3E3936]">
+                Every record links back to its client and matter number so attorneys, paralegals,
+                and billing staff share a single administrative record without spreadsheets or
+                scattered folders.
+              </p>
+            </div>
+
