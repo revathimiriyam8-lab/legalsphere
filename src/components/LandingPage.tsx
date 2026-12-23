@@ -284,3 +284,74 @@ export function LandingPage({ onOpenLogin, onOpenRegister, onQuickDemo }: Landin
                   Explore the fictional demonstration firm immediately by selecting any office
                   role below, or register a dedicated account on the sign-in screen.
                 </p>
+                <div className="mt-6 overflow-hidden rounded-lg border border-[#E8E0CC] bg-[#1F1C1B]">
+                  <img
+                    src={COURTHOUSE_IMG}
+                    alt="Classical limestone courthouse columns at golden hour"
+                    referrerPolicy="no-referrer"
+                    className="h-56 w-full object-cover"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
+                {ROLES.map((item) => (
+                  <div
+                    key={item.role}
+                    className="flex flex-col justify-between rounded-lg border border-[#E8E0CC] bg-[#FFFFFF] p-6"
+                  >
+                    <div>
+                      <div className="flex items-center gap-2 text-[#5C1A24]">
+                        {item.role === 'Administrator' ? (
+                          <ShieldCheck className="h-4 w-4 text-[#8D6E3B]" />
+                        ) : item.role === 'Lawyer' ? (
+                          <Scale className="h-4 w-4 text-[#8D6E3B]" />
+                        ) : (
+                          <Users className="h-4 w-4 text-[#8D6E3B]" />
+                        )}
+                        <h3 className="font-display text-2xl font-semibold text-[#1F1C1B]">
+                          {item.role}
+                        </h3>
+                      </div>
+                      <p className="mt-2 text-sm leading-relaxed text-[#3E3936]">{item.scope}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onQuickDemo(item.role)}
+                      className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[#5C1A24] hover:text-[#421119] transition-colors"
+                    >
+                      Open as {item.role}
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-[#E8E0CC] bg-[#1F1C1B] text-[#E8E0CC]">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-8 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-display text-xl font-semibold text-[#FBF8F1]">LegalSphere</p>
+            <p className="mt-1 text-xs text-[#B5ABA4]">
+              Legal office administration software. Does not provide legal advice or verify documents.
+            </p>
+          </div>
+          <div className="flex items-center gap-6 text-xs text-[#E8E0CC]">
+            <button type="button" onClick={onOpenLogin} className="hover:text-[#C6A46E]">
+              Login
+            </button>
+            <button type="button" onClick={onOpenRegister} className="hover:text-[#C6A46E]">
+              Get Started
+            </button>
+            <a href="#modules" className="hover:text-[#C6A46E]">
+              Modules
+            </a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
