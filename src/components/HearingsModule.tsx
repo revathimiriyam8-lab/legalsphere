@@ -262,3 +262,91 @@ export function HearingsModule({ hearings, cases, user, onRefresh }: HearingsMod
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {view === 'calendar' ? (
+        <div className="overflow-x-auto rounded-lg border border-[#E8E0CC] bg-[#FFFFFF]">
+          <div className="min-w-[700px]">
+            <div className="grid grid-cols-7 border-b border-[#E8E0CC] bg-[#F4EFE3]/70">
+              {WEEKDAYS.map((day) => (
+                <div key={day} className="px-3 py-2 text-center text-xs font-medium text-[#5A524C]">
+                  {day}
+                </div>
+              ))}
+            </div>
+            <div className="grid grid-cols-7 divide-x divide-y divide-[#EDE7D8]">
+              {calendarCells.map((cell, idx) => (
+                <div
+                  key={cell.iso || `empty-${idx}`}
+                  className={`min-h-[108px] p-2 ${
+                    cell.iso === today ? 'bg-[#FAF4E8]/60' : cell.iso ? 'bg-[#FFFFFF]' : 'bg-[#FBF8F1]'
+                  }`}
+                >
+                  {cell.day && (
+                    <>
+                      <div className="flex items-center justify-between">
+                        <span
+                          className={`font-mono text-xs tabular-nums ${
+                            cell.iso === today ? 'font-semibold text-[#5C1A24]' : 'text-[#6B635E]'
+                          }`}
+                        >
+                          {cell.day}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => openCreate(cell.iso || undefined)}
+                          className="text-[10px] text-[#8C827B] hover:text-[#5C1A24]"
+                          title="Schedule hearing on this date"
+                        >
+                          +
+                        </button>
+                      </div>
+                      <div className="mt-1.5 space-y-1">
+                        {cell.items.map((h) => (
+                          <button
+                            key={h.id}
+                            type="button"
+                            onClick={() => openEdit(h)}
+                            className="block w-full truncate rounded border border-[#D8CEB5] bg-[#F4E9EB]/80 px-1.5 py-1 text-left text-[11px] font-medium text-[#421119] hover:bg-[#F4E9EB]"
+                          >
+                            {h.time} {h.title}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : filtered.length === 0 ? (
+        <EmptyState
+          title="No hearings found"
+          description="Schedule a court appearance, conference, or mediation session to populate the docket."
+          actionLabel="Schedule Hearing"
+          onAction={() => openCreate()}
+        />
+      ) : (
+        <div className="overflow-x-auto rounded-lg border border-[#E8E0CC] bg-[#FFFFFF]">
+          <table className="w-full min-w-[820px] text-left text-sm">
+            <thead className="border-b border-[#E8E0CC] bg-[#F4EFE3]/70 text-xs font-medium text-[#5A524C]">
+              <tr>
+                <th className="px-4 py-3">Date &amp; Time</th>
+                <th className="px-4 py-3">Hearing &amp; Matter</th>
+                <th className="px-4 py-3">Type</th>
+                <th className="px-4 py-3">Court / Venue</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EDE7D8]">
+              {filtered.map((h) => (
+                <tr key={h.id} className="hover:bg-[#FAF7F0]">
+                  <td className="px-4 py-3 font-mono text-xs text-[#421119] tabular-nums whitespace-nowrap">
+                    <div>{formatDate(h.date)}</div>
+                    <div className="text-[#6B635E]">{h.time}</div>
+                  </td>
