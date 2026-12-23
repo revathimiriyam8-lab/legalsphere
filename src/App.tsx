@@ -383,3 +383,80 @@ export default function App() {
                   <CasesModule
                     cases={cases}
                     clients={clients}
+                    team={team}
+                    settings={settings}
+                    user={user}
+                    onRefresh={loadWorkspaceData}
+                  />
+                )}
+                {section === 'documents' && (
+                  <DocumentsModule
+                    documents={documents}
+                    cases={cases}
+                    user={user}
+                    onRefresh={loadWorkspaceData}
+                  />
+                )}
+                {section === 'hearings' && (
+                  <HearingsModule
+                    hearings={hearings}
+                    cases={cases}
+                    user={user}
+                    onRefresh={loadWorkspaceData}
+                  />
+                )}
+                {section === 'tasks' && (
+                  <TasksModule
+                    tasks={tasks}
+                    cases={cases}
+                    clients={clients}
+                    team={team}
+                    user={user}
+                    onRefresh={loadWorkspaceData}
+                  />
+                )}
+                {section === 'time' && (
+                  <TimeTrackingModule
+                    entries={timeEntries}
+                    cases={cases}
+                    team={team}
+                    settings={settings}
+                    user={user}
+                    onRefresh={loadWorkspaceData}
+                  />
+                )}
+                {section === 'billing' && (
+                  <BillingModule
+                    invoices={invoices}
+                    clients={clients}
+                    cases={cases}
+                    timeEntries={timeEntries}
+                    settings={settings}
+                    user={user}
+                    onRefresh={loadWorkspaceData}
+                  />
+                )}
+                {section === 'team' && (
+                  <TeamModule
+                    team={team}
+                    settings={settings}
+                    user={user}
+                    onRefresh={loadWorkspaceData}
+                  />
+                )}
+                {section === 'reports' && <ReportsModule reports={reports} />}
+                {section === 'settings' && (
+                  <SettingsModule
+                    settings={settings}
+                    user={user}
+                    onRefresh={loadWorkspaceData}
+                  />
+                )}
+              </>
+            )
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}
