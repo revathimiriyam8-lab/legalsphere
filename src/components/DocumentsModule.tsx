@@ -235,3 +235,82 @@ export function DocumentsModule({ documents, cases, user, onRefresh }: Documents
                         {latest?.originalFileName}
                       </p>
                     </td>
+                    <td className="px-4 py-3 text-xs text-[#3E3936]">{d.category}</td>
+                    <td className="px-4 py-3 text-xs text-[#3E3936] max-w-[200px] truncate">
+                      {caseLabel(d.caseId)}
+                    </td>
+                    <td className="px-4 py-3 font-mono text-xs text-[#6B635E] tabular-nums whitespace-nowrap">
+                      {formatDate(d.documentDate)}
+                    </td>
+                    <td className="px-4 py-3 text-right font-mono text-xs text-[#3E3936] tabular-nums whitespace-nowrap">
+                      v{d.currentVersion} · {latest ? formatBytes(latest.sizeBytes) : '—'}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            downloadAuthenticatedFile(
+                              `/documents/${d.id}/download?version=${d.currentVersion}`,
+                              latest?.originalFileName || 'document'
+                            )
+                          }
+                          className={btnGhostClass}
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          Download
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setVersionDoc(d)}
+                          className={btnGhostClass}
+                        >
+                          Versions
+                        </button>
+                        {canDelete && (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDelete(d)}
+                            className="rounded-md px-2.5 py-1.5 text-xs font-medium text-[#8B2028] hover:bg-[#FBF2F3]"
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Upload Disclaimer */}
+      <p className="mt-4 text-xs text-[#8C827B]">
+        Allowed file types: PDF, DOC, DOCX, TXT, CSV, RTF, XLSX, PNG, JPG. Uploaded documents are stored for administrative recordkeeping only and are not legally verified by LegalSphere.
+      </p>
+
+      {/* Upload Modal */}
+      <Modal
+        open={uploadOpen}
+        title="Upload Case Document"
+        subtitle="Files are validated, renamed safely, and stored in the local uploads directory."
+        onClose={() => setUploadOpen(false)}
+      >
+        <form onSubmit={handleUpload} className="space-y-4">
+          <div>
+            <label className={labelClass} htmlFor="doc-title">Document Title *</label>
+            <input
+              id="doc-title"
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g. Executed Amendment Schedule"
+              className={inputClass}
+            />
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelClass} htmlFor="doc-cat">Category</label>
+              <select
