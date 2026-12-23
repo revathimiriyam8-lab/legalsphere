@@ -219,3 +219,76 @@ export function TimeTrackingModule({
           ).map(([key, label]) => (
             <button
               key={key}
+              type="button"
+              onClick={() => setBillableFilter(key)}
+              className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                billableFilter === key ? 'bg-[#FFFFFF] text-[#421119] shadow-sm' : 'text-[#6B635E]'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <select
+          value={userFilter}
+          onChange={(e) => setUserFilter(e.target.value)}
+          className={`${inputClass} w-52`}
+        >
+          <option value="All">All staff</option>
+          {team.map((u) => (
+            <option key={u.id} value={u.id}>{u.name}</option>
+          ))}
+        </select>
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState
+          title="No time entries recorded"
+          description="Log billable or non-billable time against any matter to populate timesheets and invoice calculations."
+          actionLabel="Log First Entry"
+          onAction={openCreate}
+        />
+      ) : (
+        <div className="overflow-x-auto rounded-lg border border-[#E8E0CC] bg-[#FFFFFF]">
+          <table className="w-full min-w-[820px] text-left text-sm">
+            <thead className="border-b border-[#E8E0CC] bg-[#F4EFE3]/70 text-xs font-medium text-[#5A524C]">
+              <tr>
+                <th className="px-4 py-3">Date</th>
+                <th className="px-4 py-3">Staff</th>
+                <th className="px-4 py-3">Matter &amp; Activity</th>
+                <th className="px-4 py-3 text-right">Hours</th>
+                <th className="px-4 py-3 text-right">Rate</th>
+                <th className="px-4 py-3 text-right">Amount</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EDE7D8]">
+              {filtered.map((e) => {
+                const hrs = e.durationMinutes / 60;
+                const amount = e.billable ? hrs * e.hourlyRate : 0;
+                return (
+                  <tr key={e.id} className="hover:bg-[#FAF7F0]">
+                    <td className="px-4 py-3 font-mono text-xs text-[#6B635E] tabular-nums whitespace-nowrap">
+                      {formatDate(e.date)}
+                    </td>
+                    <td className="px-4 py-3 text-xs font-medium text-[#1F1C1B]">
+                      {memberName(e.userId)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <p className="text-xs font-medium text-[#1F1C1B]">{e.activity}</p>
+                      <p className="text-[11px] text-[#6B635E] truncate max-w-sm">
+                        {caseLabel(e.caseId)} {e.description ? `· ${e.description}` : ''}
+                      </p>
+                    </td>
+                    <td className="px-4 py-3 text-right font-mono text-xs text-[#1F1C1B] tabular-nums">
+                      {hrs.toFixed(2)}
+                    </td>
+                    <td className="px-4 py-3 text-right font-mono text-xs text-[#6B635E] tabular-nums">
+                      {formatCurrency(e.hourlyRate, settings.currency)}
+                    </td>
+                    <td className="px-4 py-3 text-right font-mono text-xs font-medium text-[#421119] tabular-nums">
+                      {e.billable ? formatCurrency(amount, settings.currency) : '—'}
+                    </td>
+                    <td className="px-4 py-3 text-xs text-[#5A524C]">
