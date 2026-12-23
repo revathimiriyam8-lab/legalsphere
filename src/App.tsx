@@ -306,3 +306,80 @@ export default function App() {
               </div>
             )}
           </aside>
+        </div>
+      )}
+
+      {/* Main Content Area */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="no-print sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-[#E8E0CC] bg-[#FBF8F1]/95 px-5 backdrop-blur-sm lg:px-8">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              className="rounded-md p-1.5 text-[#3E3936] hover:bg-[#E8E0CC] lg:hidden"
+              aria-label="Open menu"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="flex items-center gap-2 text-xs text-[#6B635E] truncate">
+              <span className="hidden sm:inline">{settings?.firmName || 'LegalSphere Chambers'}</span>
+              <span className="hidden sm:inline" aria-hidden="true">/</span>
+              <span className="font-medium text-[#1F1C1B] truncate">{activeNavLabel}</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4 shrink-0 text-xs">
+            {upcomingAlertCount > 0 && (
+              <button
+                type="button"
+                onClick={() => setSection('hearings')}
+                className="text-[#5C1A24] font-medium hover:underline whitespace-nowrap"
+              >
+                {upcomingAlertCount} hearing{upcomingAlertCount === 1 ? '' : 's'} this week
+              </button>
+            )}
+            <span className="hidden sm:inline text-[#6B635E] whitespace-nowrap">
+              {user?.name} · {user?.role}
+            </span>
+          </div>
+        </header>
+
+        <main className="flex-1 px-5 py-7 lg:px-8 lg:py-8 max-w-[1400px] w-full mx-auto">
+          {globalError && (
+            <div className="mb-5 rounded-md border border-[#D9B5B8] bg-[#FBF2F3] px-4 py-3 text-sm text-[#7A1D24]">
+              {globalError}
+            </div>
+          )}
+
+          {loadingData && !dashboard ? (
+            <div className="space-y-4">
+              <div className="h-10 w-64 rounded bg-[#EDE7D8]" />
+              <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <div key={n} className="h-24 rounded-lg border border-[#E8E0CC] bg-[#FFFFFF]" />
+                ))}
+              </div>
+              <div className="h-72 rounded-lg border border-[#E8E0CC] bg-[#FFFFFF]" />
+            </div>
+          ) : (
+            user &&
+            settings && (
+              <>
+                {section === 'dashboard' && dashboard && (
+                  <DashboardModule
+                    data={dashboard}
+                    user={user}
+                    onNavigate={(s) => setSection(s)}
+                  />
+                )}
+                {section === 'clients' && (
+                  <ClientsModule
+                    clients={clients}
+                    user={user}
+                    onRefresh={loadWorkspaceData}
+                  />
+                )}
+                {section === 'cases' && (
+                  <CasesModule
+                    cases={cases}
+                    clients={clients}
