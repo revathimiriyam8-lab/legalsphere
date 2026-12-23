@@ -152,3 +152,80 @@ export default function App() {
     } catch {
       setViewMode('login');
     }
+  }
+
+  async function handleLogout() {
+    try {
+      await apiRequest('/auth/logout', { method: 'POST' });
+    } catch {
+      // clear local session regardless
+    }
+    setAuthToken(null);
+    setUser(null);
+    setDashboard(null);
+    setViewMode('landing');
+  }
+
+  if (viewMode === 'landing') {
+    return (
+      <LandingPage
+        onOpenLogin={() => setViewMode('login')}
+        onOpenRegister={() => setViewMode('register')}
+        onQuickDemo={handleQuickDemo}
+      />
+    );
+  }
+
+  if (viewMode === 'login' || viewMode === 'register') {
+    return (
+      <AuthView
+        mode={viewMode}
+        onSwitchMode={(m) => setViewMode(m)}
+        onAuthenticated={handleAuthenticated}
+        onBack={() => setViewMode('landing')}
+      />
+    );
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const nextWeek = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+  const upcomingAlertCount = hearings.filter(
+    (h) => h.status === 'Scheduled' && h.date >= today && h.date <= nextWeek
+  ).length;
+
+  const activeNavLabel = NAV_ITEMS.find((i) => i.id === section)?.label || 'Dashboard';
+
+  return (
+    <div className="min-h-screen bg-[#FBF8F1] text-[#1F1C1B] flex">
+      {/* Desktop Sidebar */}
+      <aside className="no-print hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col bg-[#2C0B10] text-[#FBF8F1] border-r border-[#421119]">
+        <div className="flex h-16 items-center justify-between border-b border-[#421119] px-6">
+          <span className="font-display text-2xl font-semibold tracking-tight text-[#FBF8F1]">
+            LegalSphere
+          </span>
+        </div>
+
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = section === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setSection(item.id)}
+                className={`flex w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-sm transition-colors ${
+                  active
+                    ? 'bg-[#5C1A24] text-[#FBF8F1] font-medium'
+                    : 'text-[#D8CEB5] hover:bg-[#421119] hover:text-[#FBF8F1]'
+                }`}
+              >
+                <span className="flex items-center gap-3 min-w-0">
+                  <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#C6A46E]' : 'text-[#A89B8F]'}`} />
+                  <span className="truncate">{item.label}</span>
+                </span>
+                {item.id === 'hearings' && upcomingAlertCount > 0 && (
+                  <span className="font-mono text-[11px] text-[#C6A46E] tabular-nums">
+                    {upcomingAlertCount}
+                  </span>
+                )}
