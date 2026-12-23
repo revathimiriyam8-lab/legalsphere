@@ -70,3 +70,74 @@ export function LandingPage({ onOpenLogin, onOpenRegister, onQuickDemo }: Landin
             LegalSphere
           </a>
 
+          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#3E3936]">
+            <a
+              href="#overview"
+              className="hover:text-[#5C1A24] transition-colors whitespace-nowrap shrink-0"
+            >
+              Overview
+            </a>
+            <a
+              href="#modules"
+              className="hover:text-[#5C1A24] transition-colors whitespace-nowrap shrink-0"
+            >
+              Modules
+            </a>
+            <a
+              href="#roles"
+              className="hover:text-[#5C1A24] transition-colors whitespace-nowrap shrink-0"
+            >
+              Practice Roles
+            </a>
+            <button
+              type="button"
+              onClick={onOpenLogin}
+              className="hover:text-[#5C1A24] transition-colors whitespace-nowrap shrink-0"
+            >
+              Login
+            </button>
+          </nav>
+
+          <div className="flex items-center shrink-0">
+            <button
+              type="button"
+              onClick={onOpenRegister}
+              className="rounded-md bg-[#5C1A24] px-4 py-2 text-sm font-medium text-[#FBF8F1] hover:bg-[#421119] transition-colors whitespace-nowrap shrink-0"
+            >
+              Get Started
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main id="top">
+        {/* Hero Split */}
+        <section
+          id="overview"
+          className="mx-auto max-w-7xl px-6 py-12 lg:py-16"
+        >
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-stretch">
+            <div className="flex flex-col justify-center lg:col-span-6">
+              <p className="text-xs font-medium tracking-[0.14em] text-[#8D6E3B] uppercase">
+                Legal Office Administration Platform
+              </p>
+              <h1
+                className="mt-4 font-display text-5xl font-semibold leading-[1.08] tracking-tight text-[#1F1C1B] sm:text-6xl"
+                style={{ textWrap: 'balance' }}
+              >
+                Order and clarity for every matter in your practice.
+              </h1>
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-[#3E3936]">
+                LegalSphere brings clients, cases, versioned documents, court hearings, team
+                deadlines, time sheets, and client billing together inside one calm, disciplined
+                workspace built exclusively for legal office operations.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={onOpenRegister}
+                  className="inline-flex items-center gap-2 rounded-md bg-[#5C1A24] px-6 py-3 text-sm font-medium text-[#FBF8F1] hover:bg-[#421119] transition-colors whitespace-nowrap"
+                >
+                  Get Started
+                  <ArrowRight className="h-4 w-4" />
