@@ -156,3 +156,82 @@ export function DocumentsModule({ documents, cases, user, onRefresh }: Documents
             type="button"
             onClick={() => {
               setCaseId(cases[0]?.id || '');
+              setUploadOpen(true);
+            }}
+            className={btnPrimaryClass}
+          >
+            <Upload className="h-4 w-4" />
+            Upload Document
+          </button>
+        }
+      />
+
+      {notice && (
+        <NoticeBanner tone={notice.tone} message={notice.message} onDismiss={() => setNotice(null)} />
+      )}
+
+      <div className="mb-5 grid grid-cols-1 gap-3 md:grid-cols-12">
+        <div className="relative md:col-span-5">
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#8C827B]" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search documents by title, description, or matter..."
+            className={`${inputClass} pl-9`}
+          />
+        </div>
+        <div className="md:col-span-3">
+          <select value={catFilter} onChange={(e) => setCatFilter(e.target.value)} className={inputClass}>
+            <option value="All">All categories</option>
+            {CATEGORIES.map((cat) => (
+              <option key={cat} value={cat}>{cat}</option>
+            ))}
+          </select>
+        </div>
+        <div className="md:col-span-4">
+          <select value={caseFilter} onChange={(e) => setCaseFilter(e.target.value)} className={inputClass}>
+            <option value="All">All cases</option>
+            {cases.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.caseNumber} · {c.title}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState
+          title="No documents found"
+          description="Upload contracts, evidence indexes, correspondence, or pleadings to link them to a case file."
+          actionLabel="Upload First Document"
+          onAction={() => {
+            setCaseId(cases[0]?.id || '');
+            setUploadOpen(true);
+          }}
+        />
+      ) : (
+        <div className="overflow-x-auto rounded-lg border border-[#E8E0CC] bg-[#FFFFFF]">
+          <table className="w-full min-w-[820px] text-left text-sm">
+            <thead className="border-b border-[#E8E0CC] bg-[#F4EFE3]/70 text-xs font-medium text-[#5A524C]">
+              <tr>
+                <th className="px-4 py-3">Document Title</th>
+                <th className="px-4 py-3">Category</th>
+                <th className="px-4 py-3">Case</th>
+                <th className="px-4 py-3">Date</th>
+                <th className="px-4 py-3 text-right">Version / Size</th>
+                <th className="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EDE7D8]">
+              {filtered.map((d) => {
+                const latest = d.versions[d.versions.length - 1];
+                return (
+                  <tr key={d.id} className="hover:bg-[#FAF7F0] transition-colors">
+                    <td className="px-4 py-3">
+                      <p className="font-medium text-[#1F1C1B]">{d.title}</p>
+                      <p className="text-xs text-[#6B635E] truncate max-w-xs">
+                        {latest?.originalFileName}
+                      </p>
+                    </td>
