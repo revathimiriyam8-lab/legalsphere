@@ -145,3 +145,77 @@ export function TimeTrackingModule({
       await apiRequest(`/time-entries/${confirmDelete.id}`, { method: 'DELETE' });
       setConfirmDelete(null);
       await onRefresh();
+      setNotice({ tone: 'success', message: 'Time entry deleted.' });
+    } catch (err) {
+      setNotice({ tone: 'error', message: err instanceof Error ? err.message : 'Delete failed.' });
+      setConfirmDelete(null);
+    }
+  }
+
+  return (
+    <div>
+      <SectionHeader
+        title="Time Tracking"
+        subtitle="Record billable and non-billable hours using configurable hourly billing rates"
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => downloadAuthenticatedFile('/exports/time-entries?format=csv', 'timesheets.csv')}
+              className={btnSecondaryClass}
+            >
+              <Download className="h-4 w-4" />
+              Export CSV
+            </button>
+            <button type="button" onClick={openCreate} className={btnPrimaryClass}>
+              <Plus className="h-4 w-4" />
+              Log Time
+            </button>
+          </>
+        }
+      />
+
+      {notice && (
+        <NoticeBanner tone={notice.tone} message={notice.message} onDismiss={() => setNotice(null)} />
+      )}
+
+      {/* Timesheet Summary Strip */}
+      <div className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[#E8E0CC] bg-[#E8E0CC] md:grid-cols-4">
+        <div className="bg-[#FFFFFF] px-5 py-4">
+          <p className="text-xs text-[#6B635E]">Billable Hours</p>
+          <p className="mt-1 font-mono text-2xl font-medium text-[#1F1C1B] tabular-nums">
+            {summary.billableHours}
+          </p>
+        </div>
+        <div className="bg-[#FFFFFF] px-5 py-4">
+          <p className="text-xs text-[#6B635E]">Non-Billable Hours</p>
+          <p className="mt-1 font-mono text-2xl font-medium text-[#1F1C1B] tabular-nums">
+            {summary.nonBillableHours}
+          </p>
+        </div>
+        <div className="bg-[#FFFFFF] px-5 py-4">
+          <p className="text-xs text-[#6B635E]">Total Billable Value</p>
+          <p className="mt-1 font-mono text-2xl font-medium text-[#421119] tabular-nums">
+            {formatCurrency(summary.billableValue, settings.currency)}
+          </p>
+        </div>
+        <div className="bg-[#FFFFFF] px-5 py-4">
+          <p className="text-xs text-[#6B635E]">Unbilled Time Ready</p>
+          <p className="mt-1 font-mono text-2xl font-medium text-[#8D6E3B] tabular-nums">
+            {formatCurrency(summary.unbilledValue, settings.currency)}
+          </p>
+        </div>
+      </div>
+
+      {/* Filters */}
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex items-center gap-1 rounded-lg border border-[#E8E0CC] bg-[#F4EFE3] p-1">
+          {(
+            [
+              ['all', 'All Entries'],
+              ['billable', 'Billable'],
+              ['nonbillable', 'Non-Billable'],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
