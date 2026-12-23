@@ -292,3 +292,77 @@ export function TimeTrackingModule({
                       {e.billable ? formatCurrency(amount, settings.currency) : '—'}
                     </td>
                     <td className="px-4 py-3 text-xs text-[#5A524C]">
+                      {!e.billable ? 'Non-billable' : e.invoicedId ? 'Invoiced' : 'Unbilled'}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDelete(e)}
+                        className="rounded-md px-2.5 py-1.5 text-xs font-medium text-[#8B2028] hover:bg-[#FBF2F3]"
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <Modal
+        open={modalOpen}
+        title="Log Time Entry"
+        subtitle="Billable amounts automatically calculate from duration and hourly rate."
+        onClose={() => setModalOpen(false)}
+      >
+        <form onSubmit={handleSave} className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <label className={labelClass} htmlFor="tm-case">Matter *</label>
+              <select
+                id="tm-case"
+                required
+                value={form.caseId}
+                onChange={(e) => setForm({ ...form, caseId: e.target.value })}
+                className={inputClass}
+              >
+                {cases.map((c) => (
+                  <option key={c.id} value={c.id}>{c.caseNumber} · {c.title}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="tm-user">Timekeeper</label>
+              <select
+                id="tm-user"
+                value={form.userId}
+                onChange={(e) => handleUserChange(e.target.value)}
+                className={inputClass}
+              >
+                {team.map((u) => (
+                  <option key={u.id} value={u.id}>{u.name} (${u.hourlyRate}/hr)</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="tm-date">Date</label>
+              <input
+                id="tm-date"
+                type="date"
+                required
+                value={form.date}
+                onChange={(e) => setForm({ ...form, date: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="tm-hours">Duration (hours) *</label>
+              <input
+                id="tm-hours"
+                type="number"
+                step="0.25"
+                min="0.25"
+                max="24"
+                required
