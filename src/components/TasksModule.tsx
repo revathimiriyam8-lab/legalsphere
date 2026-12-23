@@ -77,3 +77,81 @@ export function TasksModule({ tasks, cases, clients, team, user, onRefresh }: Ta
     setEditing(null);
     setForm({
       title: '',
+      description: '',
+      caseId: cases[0]?.id || '',
+      clientId: '',
+      assigneeId: user.id,
+      priority: 'Medium',
+      dueDate: today,
+      status: 'Pending',
+    });
+    setModalOpen(true);
+  }
+
+  function openEdit(t: TaskItem) {
+    setEditing(t);
+    setForm({
+      title: t.title,
+      description: t.description,
+      caseId: t.caseId || '',
+      clientId: t.clientId || '',
+      assigneeId: t.assigneeId,
+      priority: t.priority,
+      dueDate: t.dueDate,
+      status: t.status,
+    });
+    setModalOpen(true);
+  }
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setNotice(null);
+    try {
+      if (editing) {
+        await apiRequest(`/tasks/${editing.id}`, {
+          method: 'PUT',
+          body: JSON.stringify(form),
+        });
+        setNotice({ tone: 'success', message: 'Task updated.' });
+      } else {
+        await apiRequest('/tasks', {
+          method: 'POST',
+          body: JSON.stringify(form),
+        });
+        setNotice({ tone: 'success', message: 'Task added to deadline schedule.' });
+      }
+      setModalOpen(false);
+      await onRefresh();
+    } catch (err) {
+      setNotice({ tone: 'error', message: err instanceof Error ? err.message : 'Save failed.' });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function toggleComplete(t: TaskItem) {
+    const nextStatus: TaskStatus = t.status === 'Completed' ? 'Pending' : 'Completed';
+    try {
+      await apiRequest(`/tasks/${t.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      await onRefresh();
+    } catch (err) {
+      setNotice({ tone: 'error', message: err instanceof Error ? err.message : 'Update failed.' });
+    }
+  }
+
+  async function handleDelete() {
+    if (!confirmDelete) return;
+    try {
+      await apiRequest(`/tasks/${confirmDelete.id}`, { method: 'DELETE' });
+      setConfirmDelete(null);
+      await onRefresh();
+      setNotice({ tone: 'success', message: 'Task deleted.' });
+    } catch (err) {
+      setNotice({ tone: 'error', message: err instanceof Error ? err.message : 'Delete failed.' });
+      setConfirmDelete(null);
+    }
+  }
