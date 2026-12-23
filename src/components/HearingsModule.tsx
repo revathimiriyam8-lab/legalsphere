@@ -174,3 +174,91 @@ export function HearingsModule({ hearings, cases, user, onRefresh }: HearingsMod
         title="Hearings & Calendar"
         subtitle="Court dates, conferences, mediation sessions, and preparation notes"
         actions={
+          <>
+            <button
+              type="button"
+              onClick={() => downloadAuthenticatedFile('/exports/hearings?format=csv', 'hearings.csv')}
+              className={btnSecondaryClass}
+            >
+              <Download className="h-4 w-4" />
+              Export CSV
+            </button>
+            <button type="button" onClick={() => openCreate()} className={btnPrimaryClass}>
+              <Plus className="h-4 w-4" />
+              Schedule Hearing
+            </button>
+          </>
+        }
+      />
+
+      {notice && (
+        <NoticeBanner tone={notice.tone} message={notice.message} onDismiss={() => setNotice(null)} />
+      )}
+
+      {/* Upcoming Hearing In-App Alert */}
+      {soonHearings.length > 0 && (
+        <div className="mb-5 rounded-md border border-[#E0D2B5] bg-[#FAF4E8] px-4 py-3 text-xs text-[#5A4420]">
+          <span className="font-semibold">Upcoming within 7 days:</span>{' '}
+          {soonHearings
+            .map((h) => `${h.title} (${formatDate(h.date)} at ${h.time})`)
+            .join(' · ')}
+        </div>
+      )}
+
+      {/* Toolbar */}
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex items-center gap-1 rounded-lg border border-[#E8E0CC] bg-[#F4EFE3] p-1">
+          <button
+            type="button"
+            onClick={() => setView('calendar')}
+            className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${
+              view === 'calendar' ? 'bg-[#FFFFFF] text-[#421119] shadow-sm' : 'text-[#6B635E]'
+            }`}
+          >
+            Calendar View
+          </button>
+          <button
+            type="button"
+            onClick={() => setView('list')}
+            className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${
+              view === 'list' ? 'bg-[#FFFFFF] text-[#421119] shadow-sm' : 'text-[#6B635E]'
+            }`}
+          >
+            List View
+          </button>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className={`${inputClass} w-40`}
+          >
+            <option value="All">All statuses</option>
+            <option value="Scheduled">Scheduled</option>
+            <option value="Completed">Completed</option>
+            <option value="Adjourned">Adjourned</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+
+          {view === 'calendar' && (
+            <div className="flex items-center gap-1 rounded-md border border-[#D8CEB5] bg-[#FFFFFF] px-1 py-1">
+              <button
+                type="button"
+                onClick={() => setMonthOffset((m) => m - 1)}
+                className="rounded p-1 hover:bg-[#F4EFE3]"
+                aria-label="Previous month"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <span className="min-w-[130px] text-center font-display text-base font-semibold text-[#1F1C1B]">
+                {currentMonthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+              </span>
+              <button
+                type="button"
+                onClick={() => setMonthOffset((m) => m + 1)}
+                className="rounded p-1 hover:bg-[#F4EFE3]"
+                aria-label="Next month"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
