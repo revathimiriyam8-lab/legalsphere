@@ -314,3 +314,82 @@ export function DocumentsModule({ documents, cases, user, onRefresh }: Documents
             <div>
               <label className={labelClass} htmlFor="doc-cat">Category</label>
               <select
+                id="doc-cat"
+                value={category}
+                onChange={(e) => setCategory(e.target.value as DocumentCategory)}
+                className={inputClass}
+              >
+                {CATEGORIES.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="doc-date">Document Date</label>
+              <input
+                id="doc-date"
+                type="date"
+                value={docDate}
+                onChange={(e) => setDocDate(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+          </div>
+          <div>
+            <label className={labelClass} htmlFor="doc-case">Associated Case *</label>
+            <select
+              id="doc-case"
+              required
+              value={caseId}
+              onChange={(e) => setCaseId(e.target.value)}
+              className={inputClass}
+            >
+              {cases.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.caseNumber} · {c.title}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className={labelClass} htmlFor="doc-file">Select File (max 10 MB) *</label>
+            <input
+              id="doc-file"
+              type="file"
+              required
+              accept=".pdf,.doc,.docx,.txt,.csv,.rtf,.xlsx,.png,.jpg,.jpeg"
+              onChange={(e) => setFile(e.target.files?.[0] || null)}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className={labelClass} htmlFor="doc-desc">Description</label>
+            <textarea
+              id="doc-desc"
+              rows={2}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className={labelClass} htmlFor="doc-notes">Version Note</label>
+            <input
+              id="doc-notes"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Initial working draft"
+              className={inputClass}
+            />
+          </div>
+          <div className="flex justify-end gap-2 border-t border-[#E8E0CC] pt-4">
+            <button type="button" onClick={() => setUploadOpen(false)} className={btnSecondaryClass}>
+              Cancel
+            </button>
+            <button type="submit" disabled={uploading} className={btnPrimaryClass}>
+              {uploading ? 'Uploading...' : 'Upload File'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
