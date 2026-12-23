@@ -77,3 +77,82 @@ export function DocumentsModule({ documents, cases, user, onRefresh }: Documents
   async function handleUpload(e: React.FormEvent) {
     e.preventDefault();
     if (!file) {
+      setNotice({ tone: 'error', message: 'Please choose a file to upload.' });
+      return;
+    }
+    setUploading(true);
+    setNotice(null);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('title', title);
+      fd.append('category', category);
+      fd.append('caseId', caseId || cases[0]?.id || '');
+      fd.append('documentDate', docDate);
+      fd.append('description', description);
+      fd.append('notes', notes);
+      await apiRequest('/documents', { method: 'POST', body: fd });
+      setUploadOpen(false);
+      setTitle('');
+      setDescription('');
+      setNotes('');
+      setFile(null);
+      await onRefresh();
+      setNotice({ tone: 'success', message: 'Document stored in local repository.' });
+    } catch (err) {
+      setNotice({ tone: 'error', message: err instanceof Error ? err.message : 'Upload failed.' });
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleUploadVersion(e: React.FormEvent) {
+    e.preventDefault();
+    if (!versionDoc || !versionFile) return;
+    setUploading(true);
+    setNotice(null);
+    try {
+      const fd = new FormData();
+      fd.append('file', versionFile);
+      fd.append('notes', versionNotes);
+      const updated = await apiRequest<DocumentItem>(`/documents/${versionDoc.id}/versions`, {
+        method: 'POST',
+        body: fd,
+      });
+      setVersionDoc(updated);
+      setVersionFile(null);
+      setVersionNotes('');
+      await onRefresh();
+      setNotice({ tone: 'success', message: `Uploaded version ${updated.currentVersion}.` });
+    } catch (err) {
+      setNotice({ tone: 'error', message: err instanceof Error ? err.message : 'Version upload failed.' });
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!confirmDelete) return;
+    setNotice(null);
+    try {
+      await apiRequest(`/documents/${confirmDelete.id}`, { method: 'DELETE' });
+      setConfirmDelete(null);
+      if (versionDoc?.id === confirmDelete.id) setVersionDoc(null);
+      await onRefresh();
+      setNotice({ tone: 'success', message: `Deleted ${confirmDelete.title} and its stored versions.` });
+    } catch (err) {
+      setNotice({ tone: 'error', message: err instanceof Error ? err.message : 'Delete failed.' });
+      setConfirmDelete(null);
+    }
+  }
+
+  return (
+    <div>
+      <SectionHeader
+        title="Document Repository"
+        subtitle="Local file vault with category indexing and separate version files (max 10 MB per upload)"
+        actions={
+          <button
+            type="button"
+            onClick={() => {
+              setCaseId(cases[0]?.id || '');
