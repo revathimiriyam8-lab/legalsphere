@@ -229,3 +229,80 @@ export default function App() {
                     {upcomingAlertCount}
                   </span>
                 )}
+              </button>
+            );
+          })}
+        </nav>
+
+        {user && (
+          <div className="border-t border-[#421119] p-4">
+            <p className="text-sm font-medium text-[#FBF8F1] truncate">{user.name}</p>
+            <p className="text-xs text-[#C6A46E] truncate">{user.role}</p>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-md border border-[#5C1A24] py-1.5 text-xs text-[#E8E0CC] hover:bg-[#421119] transition-colors"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Sign Out
+            </button>
+          </div>
+        )}
+      </aside>
+
+      {/* Mobile Drawer */}
+      {mobileNavOpen && (
+        <div className="no-print fixed inset-0 z-50 flex lg:hidden">
+          <div
+            className="fixed inset-0 bg-[#171413]/60"
+            onClick={() => setMobileNavOpen(false)}
+          />
+          <aside className="relative flex w-64 max-w-[82vw] flex-col bg-[#2C0B10] text-[#FBF8F1]">
+            <div className="flex h-16 items-center justify-between border-b border-[#421119] px-5">
+              <span className="font-display text-2xl font-semibold">LegalSphere</span>
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen(false)}
+                className="p-1 text-[#D8CEB5]"
+                aria-label="Close navigation"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const active = section === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setSection(item.id);
+                      setMobileNavOpen(false);
+                    }}
+                    className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm ${
+                      active ? 'bg-[#5C1A24] text-[#FBF8F1] font-medium' : 'text-[#D8CEB5]'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+            {user && (
+              <div className="border-t border-[#421119] p-4">
+                <p className="text-sm font-medium truncate">{user.name}</p>
+                <p className="text-xs text-[#C6A46E]">{user.role}</p>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-md border border-[#5C1A24] py-1.5 text-xs text-[#E8E0CC]"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Sign Out
+                </button>
+              </div>
+            )}
+          </aside>
