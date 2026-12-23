@@ -141,3 +141,75 @@ export function SettingsModule({ settings, user, onRefresh }: SettingsModuleProp
                 className={inputClass}
               />
             </div>
+            <div className="sm:col-span-2">
+              <label className={labelClass} htmlFor="set-addr">Street Address</label>
+              <input
+                id="set-addr"
+                disabled={!isAdmin}
+                value={form.address}
+                onChange={(e) => setForm({ ...form, address: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* Case & Invoice Numbering */}
+        <section className="rounded-lg border border-[#E8E0CC] bg-[#FFFFFF] p-6">
+          <h2 className="font-display text-2xl font-semibold text-[#1F1C1B]">
+            Numbering &amp; Billing Rates
+          </h2>
+          <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div>
+              <label className={labelClass} htmlFor="set-cpref">Case Prefix</label>
+              <input
+                id="set-cpref"
+                disabled={!isAdmin}
+                value={form.caseNumberPrefix}
+                onChange={(e) => setForm({ ...form, caseNumberPrefix: e.target.value })}
+                className={`${inputClass} font-mono`}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="set-cseq">Next Case #</label>
+              <input
+                id="set-cseq"
+                type="number"
+                min="1"
+                disabled={!isAdmin}
+                value={form.caseNumberNextSeq}
+                onChange={(e) => setForm({ ...form, caseNumberNextSeq: Number(e.target.value) })}
+                className={`${inputClass} font-mono`}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="set-ipref">Invoice Prefix</label>
+              <input
+                id="set-ipref"
+                disabled={!isAdmin}
+                value={form.invoicePrefix}
+                onChange={(e) => setForm({ ...form, invoicePrefix: e.target.value })}
+                className={`${inputClass} font-mono`}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="set-iseq">Next Invoice #</label>
+              <input
+                id="set-iseq"
+                type="number"
+                min="1"
+                disabled={!isAdmin}
+                value={form.invoiceNextSeq}
+                onChange={(e) => setForm({ ...form, invoiceNextSeq: Number(e.target.value) })}
+                className={`${inputClass} font-mono`}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="set-rate-admin">Administrator Rate</label>
+              <input
+                id="set-rate-admin"
+                type="number"
+                min="0"
+                disabled={!isAdmin}
+                value={form.roleRates.Administrator}
+                onChange={(e) =>
