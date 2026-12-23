@@ -390,3 +390,81 @@ export function TasksModule({ tasks, cases, clients, team, user, onRefresh }: Ta
                 onChange={(e) => setForm({ ...form, assigneeId: e.target.value })}
                 className={inputClass}
               >
+                {team.map((u) => (
+                  <option key={u.id} value={u.id}>{u.name} ({u.role})</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="tsk-due">Due Date *</label>
+              <input
+                id="tsk-due"
+                type="date"
+                required
+                value={form.dueDate}
+                onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="tsk-prio">Priority</label>
+              <select
+                id="tsk-prio"
+                value={form.priority}
+                onChange={(e) => setForm({ ...form, priority: e.target.value as PriorityLevel })}
+                className={inputClass}
+              >
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+                <option value="Urgent">Urgent</option>
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="tsk-status">Status</label>
+              <select
+                id="tsk-status"
+                value={form.status}
+                onChange={(e) => setForm({ ...form, status: e.target.value as TaskStatus })}
+                className={inputClass}
+              >
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label className={labelClass} htmlFor="tsk-desc">Description</label>
+            <textarea
+              id="tsk-desc"
+              rows={3}
+              value={form.description}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              className={inputClass}
+            />
+          </div>
+          <div className="flex justify-end gap-2 border-t border-[#E8E0CC] pt-4">
+            <button type="button" onClick={() => setModalOpen(false)} className={btnSecondaryClass}>
+              Cancel
+            </button>
+            <button type="submit" disabled={saving} className={btnPrimaryClass}>
+              {saving ? 'Saving...' : editing ? 'Save Changes' : 'Create Task'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      <ConfirmDialog
+        open={Boolean(confirmDelete)}
+        title="Delete task?"
+        message={`This permanently removes "${confirmDelete?.title}".`}
+        confirmLabel="Delete"
+        destructive
+        onConfirm={handleDelete}
+        onCancel={() => setConfirmDelete(null)}
+      />
+    </div>
+  );
+}
