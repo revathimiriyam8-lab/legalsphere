@@ -312,3 +312,81 @@ export function TasksModule({ tasks, cases, clients, team, user, onRefresh }: Ta
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="inline-flex items-center gap-1">
+                        <button type="button" onClick={() => toggleComplete(t)} className={btnGhostClass}>
+                          {t.status === 'Completed' ? 'Reopen' : 'Done'}
+                        </button>
+                        <button type="button" onClick={() => openEdit(t)} className={btnGhostClass}>
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDelete(t)}
+                          className="rounded-md px-2.5 py-1.5 text-xs font-medium text-[#8B2028] hover:bg-[#FBF2F3]"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <Modal
+        open={modalOpen}
+        title={editing ? 'Edit Task' : 'Create Task / Deadline'}
+        onClose={() => setModalOpen(false)}
+      >
+        <form onSubmit={handleSave} className="space-y-4">
+          <div>
+            <label className={labelClass} htmlFor="tsk-title">Task Title *</label>
+            <input
+              id="tsk-title"
+              required
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              className={inputClass}
+            />
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelClass} htmlFor="tsk-case">Related Case</label>
+              <select
+                id="tsk-case"
+                value={form.caseId}
+                onChange={(e) => setForm({ ...form, caseId: e.target.value })}
+                className={inputClass}
+              >
+                <option value="">None</option>
+                {cases.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.caseNumber} · {c.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="tsk-client">Related Client</label>
+              <select
+                id="tsk-client"
+                value={form.clientId}
+                onChange={(e) => setForm({ ...form, clientId: e.target.value })}
+                className={inputClass}
+              >
+                <option value="">None</option>
+                {clients.map((cl) => (
+                  <option key={cl.id} value={cl.id}>{cl.name}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="tsk-assignee">Assign To</label>
+              <select
+                id="tsk-assignee"
+                value={form.assigneeId}
+                onChange={(e) => setForm({ ...form, assigneeId: e.target.value })}
+                className={inputClass}
+              >
