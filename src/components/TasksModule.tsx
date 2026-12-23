@@ -233,3 +233,82 @@ export function TasksModule({ tasks, cases, clients, team, user, onRefresh }: Ta
                 >
                   <span className="font-mono tabular-nums">{formatDate(date)}</span>
                   <span>{isOverdue ? 'Overdue' : date === today ? 'Due Today' : `${list.length} due`}</span>
+                </div>
+                <div className="divide-y divide-[#EDE7D8]">
+                  {list.map((t) => (
+                    <div key={t.id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+                      <div className="min-w-0">
+                        <p className="font-medium text-[#1F1C1B] truncate">{t.title}</p>
+                        <p className="text-xs text-[#6B635E]">
+                          {caseRef(t.caseId)} · {memberName(t.assigneeId)} · {t.priority}
+                        </p>
+                      </div>
+                      <button type="button" onClick={() => toggleComplete(t)} className={btnGhostClass}>
+                        <Check className="h-3.5 w-3.5" />
+                        Complete
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="overflow-x-auto rounded-lg border border-[#E8E0CC] bg-[#FFFFFF]">
+          <table className="w-full min-w-[820px] text-left text-sm">
+            <thead className="border-b border-[#E8E0CC] bg-[#F4EFE3]/70 text-xs font-medium text-[#5A524C]">
+              <tr>
+                <th className="px-4 py-3">Task</th>
+                <th className="px-4 py-3">Matter / Client</th>
+                <th className="px-4 py-3">Assignee</th>
+                <th className="px-4 py-3">Priority</th>
+                <th className="px-4 py-3">{tab === 'history' ? 'Completed' : 'Due Date'}</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EDE7D8]">
+              {filtered.map((t) => {
+                const isOverdue =
+                  (t.status === 'Pending' || t.status === 'In Progress') && t.dueDate < today;
+                return (
+                  <tr key={t.id} className="hover:bg-[#FAF7F0]">
+                    <td className="px-4 py-3">
+                      <p className={`font-medium ${t.status === 'Completed' ? 'line-through text-[#6B635E]' : 'text-[#1F1C1B]'}`}>
+                        {t.title}
+                      </p>
+                      {t.description && (
+                        <p className="text-xs text-[#6B635E] truncate max-w-xs">{t.description}</p>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-xs text-[#3E3936]">
+                      <span className="font-mono">{caseRef(t.caseId)}</span>
+                      {t.clientId && <div className="text-[#6B635E]">{clientName(t.clientId)}</div>}
+                    </td>
+                    <td className="px-4 py-3 text-xs text-[#3E3936]">{memberName(t.assigneeId)}</td>
+                    <td className={`px-4 py-3 text-xs font-medium ${statusTextColor(t.priority)}`}>
+                      {t.priority}
+                    </td>
+                    <td
+                      className={`px-4 py-3 font-mono text-xs tabular-nums whitespace-nowrap ${
+                        isOverdue ? 'font-semibold text-[#8B2028]' : 'text-[#3E3936]'
+                      }`}
+                    >
+                      {tab === 'history' ? (
+                        <div>
+                          <div>{formatDate(t.completedAt || t.dueDate)}</div>
+                          {t.completedBy && <div className="font-sans text-[11px] text-[#6B635E]">{t.completedBy}</div>}
+                        </div>
+                      ) : (
+                        <>
+                          {formatDate(t.dueDate)}
+                          {isOverdue && <span className="ml-1.5 font-sans font-medium">Overdue</span>}
+                        </>
+                      )}
+                    </td>
+                    <td className={`px-4 py-3 text-xs font-medium ${statusTextColor(t.status)}`}>
+                      {t.status}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="inline-flex items-center gap-1">
