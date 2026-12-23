@@ -72,3 +72,76 @@ export function TimeTrackingModule({
     const billableValue = filtered
       .filter((e) => e.billable)
       .reduce((s, e) => s + (e.durationMinutes / 60) * e.hourlyRate, 0);
+    const unbilledValue = filtered
+      .filter((e) => e.billable && !e.invoicedId)
+      .reduce((s, e) => s + (e.durationMinutes / 60) * e.hourlyRate, 0);
+    return {
+      billableHours: (billableMins / 60).toFixed(2),
+      nonBillableHours: (nonBillableMins / 60).toFixed(2),
+      billableValue,
+      unbilledValue,
+    };
+  }, [filtered]);
+
+  function openCreate() {
+    setForm({
+      caseId: cases[0]?.id || '',
+      userId: user.id,
+      date: new Date().toISOString().slice(0, 10),
+      hours: '1.0',
+      activity: 'Document Review',
+      description: '',
+      billable: true,
+      hourlyRate: String(user.hourlyRate || settings.defaultHourlyRate),
+    });
+    setModalOpen(true);
+  }
+
+  function handleUserChange(nextId: string) {
+    const member = team.find((t) => t.id === nextId);
+    setForm((prev) => ({
+      ...prev,
+      userId: nextId,
+      hourlyRate: String(member?.hourlyRate || settings.defaultHourlyRate),
+    }));
+  }
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    const hrs = Number(form.hours);
+    if (!Number.isFinite(hrs) || hrs <= 0) {
+      setNotice({ tone: 'error', message: 'Enter a valid duration greater than zero.' });
+      return;
+    }
+    setSaving(true);
+    setNotice(null);
+    try {
+      await apiRequest('/time-entries', {
+        method: 'POST',
+        body: JSON.stringify({
+          caseId: form.caseId,
+          userId: form.userId,
+          date: form.date,
+          durationMinutes: Math.round(hrs * 60),
+          activity: form.activity,
+          description: form.description,
+          billable: form.billable,
+          hourlyRate: Number(form.hourlyRate),
+        }),
+      });
+      setModalOpen(false);
+      await onRefresh();
+      setNotice({ tone: 'success', message: `Logged ${hrs.toFixed(2)} hours.` });
+    } catch (err) {
+      setNotice({ tone: 'error', message: err instanceof Error ? err.message : 'Save failed.' });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!confirmDelete) return;
+    try {
+      await apiRequest(`/time-entries/${confirmDelete.id}`, { method: 'DELETE' });
+      setConfirmDelete(null);
+      await onRefresh();
