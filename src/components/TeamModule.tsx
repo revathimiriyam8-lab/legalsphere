@@ -151,3 +151,79 @@ export function TeamModule({ team, settings, user, onRefresh }: TeamModuleProps)
                 <div>
                   <p className="font-mono text-sm font-medium text-[#1F1C1B] tabular-nums">
                     {member.billableHours ?? 0}h
+                  </p>
+                  <p className="text-[10px] text-[#6B635E]">Billable</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4 flex items-center justify-between border-t border-[#EDE7D8] pt-3 text-xs">
+              <span className="font-mono text-[#6B635E] tabular-nums">
+                {formatCurrency(member.hourlyRate, settings.currency)}/hr
+              </span>
+              {isAdmin ? (
+                <button type="button" onClick={() => openEdit(member)} className={btnGhostClass}>
+                  Manage Role
+                </button>
+              ) : (
+                <span className="text-[#8C827B]">{member.active ? 'Active' : 'Inactive'}</span>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {/* Role Permissions Matrix */}
+      <div className="mt-8 rounded-lg border border-[#E8E0CC] bg-[#FFFFFF] overflow-x-auto">
+        <div className="border-b border-[#E8E0CC] px-5 py-4">
+          <h3 className="font-display text-2xl font-semibold text-[#1F1C1B]">
+            Role Permission Summary
+          </h3>
+        </div>
+        <table className="w-full min-w-[640px] text-left text-xs">
+          <thead className="border-b border-[#E8E0CC] bg-[#F4EFE3]/70 text-[#5A524C]">
+            <tr>
+              <th className="px-5 py-3">Role</th>
+              <th className="px-4 py-3">Clients &amp; Docs</th>
+              <th className="px-4 py-3">Cases</th>
+              <th className="px-4 py-3">Invoices</th>
+              <th className="px-4 py-3">Settings &amp; Backups</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#EDE7D8] text-[#3E3936]">
+            <tr>
+              <td className="px-5 py-3 font-medium text-[#421119]">Administrator</td>
+              <td className="px-4 py-3">Full access</td>
+              <td className="px-4 py-3">Full access</td>
+              <td className="px-4 py-3">Full access</td>
+              <td className="px-4 py-3">Manage, backup &amp; restore</td>
+            </tr>
+            <tr>
+              <td className="px-5 py-3 font-medium text-[#1F1C1B]">Lawyer</td>
+              <td className="px-4 py-3">Full access</td>
+              <td className="px-4 py-3">Create, edit &amp; close</td>
+              <td className="px-4 py-3">Create, pay &amp; delete</td>
+              <td className="px-4 py-3">View only</td>
+            </tr>
+            <tr>
+              <td className="px-5 py-3 font-medium text-[#1F1C1B]">Paralegal</td>
+              <td className="px-4 py-3">Create &amp; version files</td>
+              <td className="px-4 py-3">Create &amp; update</td>
+              <td className="px-4 py-3">View only</td>
+              <td className="px-4 py-3">View only</td>
+            </tr>
+            <tr>
+              <td className="px-5 py-3 font-medium text-[#1F1C1B]">Office Staff</td>
+              <td className="px-4 py-3">Intake &amp; upload</td>
+              <td className="px-4 py-3">View &amp; log notes</td>
+              <td className="px-4 py-3">Draft &amp; record payments</td>
+              <td className="px-4 py-3">View only</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <Modal
+        open={Boolean(editing)}
+        title={`Manage ${editing?.name || ''}`}
+        subtitle="Update role permissions, hourly billing rate, and assigned practice areas."
